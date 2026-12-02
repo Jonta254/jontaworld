@@ -12,10 +12,23 @@ export default function ContactForm() {
   const sendingRef = useRef(false);
   const [state, setState] = useState<FormState>("idle");
   const [statusMessage, setStatusMessage] = useState("");
+  const [messageLength, setMessageLength] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sendingRef.current) return;
+
+    for (const name of ["name", "message"]) {
+      const field = event.currentTarget.elements.namedItem(name);
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+        field.setCustomValidity(field.value.trim().length < field.minLength
+          ? name === "name"
+            ? "Please enter your name (at least 2 characters)."
+            : "Please write at least 20 characters, excluding spaces at the start or end."
+          : "");
+      }
+    }
+    if (!event.currentTarget.reportValidity()) return;
 
     const formData = Object.fromEntries(new FormData(event.currentTarget));
     if (formData.website) {
@@ -34,15 +47,15 @@ export default function ContactForm() {
         signal: AbortSignal.timeout(20000),
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          _subject: String(formData.projectType || "General enquiry") + ": message from " + String(formData.name),
+          _subject: String(formData.projectType || "General enquiry") + ": message from " + String(formData.name).trim(),
           _template: "table",
-          name: formData.name,
-          email: formData.email,
+          name: String(formData.name).trim(),
+          email: String(formData.email).trim(),
           enquiry: formData.projectType || "General enquiry",
           _captcha: "false",
           _honey: "",
           _url: "https://jontaworld.com/contact",
-          message: formData.message,
+          message: String(formData.message).trim(),
           botcheck: "",
         }),
       });
@@ -53,6 +66,7 @@ export default function ContactForm() {
       }
 
       formRef.current?.reset();
+      setMessageLength(0);
       setState("sent");
       setStatusMessage("Message accepted by the email service. Thank you. If you do not hear back, please use email below.");
     } catch {
@@ -71,7 +85,13 @@ export default function ContactForm() {
         <p>Send a project enquiry by email. Name, email and message are required.</p>
       </div>
 
-      <form ref={formRef} className={styles.form} onSubmit={submit} aria-busy={state === "sending"}>
+      <form ref={formRef} className={styles.form} onSubmit={submit} aria-busy={state === "sending"} onInput={(event) => {
+        const field = event.target;
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          field.setCustomValidity("");
+          if (field.name === "message") setMessageLength(field.value.length);
+        }
+      }}>
         <div className={styles.formRow}>
           <label>
             <span>Name</span>
@@ -112,7 +132,10 @@ export default function ContactForm() {
           />
         </label>
 
-        <p id="message-hint" className={styles.fieldHint}>20–4,000 characters. A short outline is enough to start.</p>
+        <div className={styles.fieldHelp}>
+          <p id="message-hint" className={styles.fieldHint}>20–4,000 characters. A short outline is enough to start.</p>
+          <span className={styles.characterCount}>{messageLength.toLocaleString("en-US")} / 4,000</span>
+        </div>
 
         <label className={styles.honeypot} aria-hidden="true">
           <span>Website</span>

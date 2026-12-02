@@ -21,7 +21,9 @@
 .formFooter button:disabled { cursor: wait; opacity: .7; }
 .formFooter svg { width: 17px; }
 .formNote { color: var(--muted); font-size: var(--text-xs); }
-.fieldHint { margin-top: calc(var(--space-2) * -1); color: var(--muted); font-size: var(--text-xs); }
+.fieldHelp { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin-top: calc(var(--space-2) * -1); }
+.fieldHint { flex: 1 1 240px; color: var(--muted); font-size: var(--text-xs); }
+.characterCount { margin-left: auto; color: var(--muted); font: var(--text-xs)/1.5 var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .formStatus { min-height: 1.5em; color: var(--muted); font-size: var(--text-sm); }
 .formStatus[data-state="sent"] { color: var(--success); }
 .formStatus[data-state="error"] { color: var(--danger); }
