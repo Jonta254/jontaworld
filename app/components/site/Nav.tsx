@@ -127,7 +127,7 @@ export default function Nav() {
                     href={item.href}
                     {...intentProps(item.href)}
                     className={`${styles.link} ${active ? styles.active : ""}`}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={pathname === item.href ? "page" : active ? "location" : undefined}
                     tabIndex={mobileNavHidden ? -1 : undefined}
                   >
                     {item.label}
@@ -137,7 +137,7 @@ export default function Nav() {
             })}
           </ul>
 
-          <Link href="/contact" {...intentProps("/contact")} className={styles.cta}>
+          <Link href="/contact" {...intentProps("/contact")} className={styles.cta} aria-current={pathname === "/contact" ? "page" : undefined}>
             Get in touch
           </Link>
         </nav>

@@ -111,6 +111,7 @@
 
 .active { color: var(--ink); }
 .active::after { transform: scaleX(1); background: var(--accent); }
+.cta[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 
 /*  CTA  */
 .cta {

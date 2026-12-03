@@ -65,7 +65,8 @@ export default async function ProjectPage({
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) notFound();
 
-  const others = PROJECTS.filter((p) => p.slug !== slug).slice(0, 3);
+  const projectIndex = PROJECTS.indexOf(project);
+  const others = [...PROJECTS.slice(projectIndex + 1), ...PROJECTS.slice(0, projectIndex)].slice(0, 3);
   const s = project.study;
   const design = s?.decisions.filter((d) => d.kind === "Design") ?? [];
   const engineering = s?.decisions.filter((d) => d.kind === "Engineering") ?? [];
@@ -95,12 +96,14 @@ export default async function ProjectPage({
         <p className={styles.caseLabel}>Product case study</p>
         <h1 className={styles.title}>{project.name}</h1>
         <p className={styles.summary}>{project.outcome}</p>
-        <a
-          className={styles.heroCta}
-          href="#case-study"
-        >
-          Explore the case study <span aria-hidden="true">↓</span>
-        </a>
+        <div className={styles.heroActions}>
+          <a className={styles.liveCta} href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open live product: ${project.name} (opens in a new tab)`}>
+            Open live product <span aria-hidden="true">↗</span>
+          </a>
+          <a className={styles.heroCta} href="#case-study">
+            Explore the case study <span aria-hidden="true">↓</span>
+          </a>
+        </div>
       </header>
 
       <div className={styles.lead}>
@@ -255,7 +258,7 @@ export default async function ProjectPage({
         </div>
       ) : (
         <div className={styles.body}>
-          <section className={styles.block}>
+          <section className={styles.block} id="case-study">
             <h2 className={styles.blockLabel}>About</h2>
             <p className={styles.blockLede}>{project.summary}</p>
             <ul className={styles.techList}>
@@ -290,7 +293,10 @@ export default async function ProjectPage({
 
       {/*  More work  */}
       <nav className={styles.more} aria-label="More work">
-        <h2 className={styles.moreTitle}>More work</h2>
+        <div className={styles.moreHeading}>
+          <h2 className={styles.moreTitle}>More work</h2>
+          <Link href="/portfolio" className={styles.allWork}>All projects <span aria-hidden="true">→</span></Link>
+        </div>
         <ul className={styles.moreList}>
           {others.map((o) => (
             <li key={o.slug}>
