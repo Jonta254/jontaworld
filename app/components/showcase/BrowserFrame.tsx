@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Maximize2 } from "lucide-react";
 import styles from "./showcase.module.css";
 
 /**
@@ -35,6 +36,16 @@ export function BrowserFrame({
         <span className={styles.chromeUrl} aria-hidden="true">
           {url}
         </span>
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.enlarge}
+          aria-label={`Enlarge screenshot in a new tab: ${alt}`}
+        >
+          <Maximize2 aria-hidden="true" />
+          <span>Enlarge</span>
+        </a>
       </div>
       <div
         className={styles.previewViewport}
@@ -55,6 +66,7 @@ export function BrowserFrame({
           />
         </a>
       </div>
+      {height > width && <p className={styles.previewHint}>Scroll inside to explore the full preview</p>}
     </div>
   );
 }

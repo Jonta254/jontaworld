@@ -291,6 +291,30 @@
 .frame { min-width: 0; width: 100%; }
 .chrome { min-width: 0; }
 .chromeUrl { min-width: 0; font-size: clamp(9px, 1vw, 12px); }
+.chrome:has(.enlarge) { padding-block: 0; }
+.enlarge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  margin-left: auto;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  text-decoration: none;
+}
+.enlarge svg { width: 14px; height: 14px; flex: none; }
+.enlarge:hover { color: var(--accent); }
+.enlarge:focus-visible { outline-offset: -3px; }
+.previewHint {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-base);
+}
 .previewViewport { width: 100%; }
 .previewViewport[data-tall=true] { max-height: clamp(220px, 38vw, 360px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--project-ink) var(--surface); }
 .previewLink { display: block; cursor: zoom-in; }
