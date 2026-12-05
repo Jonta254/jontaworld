@@ -51,6 +51,6 @@ export const PRINCIPLES = [
   },
   {
     title: "Show, do not claim",
-    body: "Every product here is live and open to anyone. Judgement should rest on what you can open, not on what I say about it.",
+    body: "Explore live products, case studies, and clearly labelled previews. Each project states what you can try and where its current limits are.",
   },
 ] as const;

@@ -78,7 +78,7 @@ export default function AboutPage() {
         ))}
 
         <p className={styles.essayClose}>
-          Everything here is live and open. You are meant to check it. Read{" "}
+          Explore the live products, case studies, and labelled previews in{" "}
           <Link className={styles.inline} href="/portfolio">the work</Link>, and if
           something you are building needs this kind of care,{" "}
           <Link className={styles.inline} href="/contact">say hello</Link>.{" "}

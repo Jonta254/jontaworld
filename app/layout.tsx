@@ -1,9 +1,19 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Nav from "./components/site/Nav";
 import Footer from "./components/site/Footer";
 import { SITE } from "@/content/site";
+import { routeAlternates } from "@/content/metadata";
+
+export const viewport: Viewport = {
+  // Match the paper colors in tokens.css without changing the user's zoom.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF9F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#12100D" },
+  ],
+  colorScheme: "light dark",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -63,7 +73,7 @@ export const metadata: Metadata = {
   },
   // Home canonical. Each page overrides with its own path, so a URL reached via
   // query strings or an alternate host consolidates to one address.
-  alternates: { canonical: "/", types: { "application/rss+xml": `${SITE.url}/feed.xml` } },
+  alternates: routeAlternates("/"),
 };
 
 export default function RootLayout({

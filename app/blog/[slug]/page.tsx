@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { POSTS, getPost } from "@/content/blog";
 import { SITE } from "@/content/site";
+import { routeAlternates } from "@/content/metadata";
 import styles from "./post.module.css";
 
 export function generateStaticParams() {
@@ -21,7 +22,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
+    alternates: routeAlternates(`/blog/${post.slug}`),
     twitter: { card: "summary_large_image", title: post.title, description: post.excerpt, images: [post.image.src] },
     openGraph: { url: `/blog/${post.slug}`, title: post.title, description: post.excerpt, type: "article", publishedTime: post.published, modifiedTime: post.updated, images: [{ url: post.image.src, width: 1536, height: 1024, alt: post.image.alt }] },
   };
