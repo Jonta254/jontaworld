@@ -11,9 +11,8 @@ export default function PortfolioPage() {
         <p className={styles.eyebrow}>Selected work</p>
         <h1 className={styles.title}>Work</h1>
         <p className={styles.lede}>
-          Websites and applications across reading, wellbeing, research,
-          school operations, learning and trade tools. Explore the previews,
-          case studies, and the current scope of each product.
+          Websites and applications for learning, research, and everyday
+          operations. Explore the products and the decisions behind each build.
         </p>
       </header>
 

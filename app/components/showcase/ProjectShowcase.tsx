@@ -5,6 +5,9 @@ import { FLAGSHIPS, SUPPORTING } from "@/content/projects";
 import { BrowserFrame, PhoneFrame } from "./BrowserFrame";
 import styles from "./showcase.module.css";
 import RecentPlatforms from "../home/RecentPlatforms";
+import { RECENT_PLATFORMS } from "@/content/recent-platforms";
+
+const SELECTED_ORDER = ["digilearn", "worklane", "apprenticelog", "passagewell", "electracore", "school-results", "innera"];
 
 /**
  * The showcase. Server-rendered, with no client JavaScript for any of it.
@@ -41,7 +44,7 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
   const Heading = heading;
   const href = `/portfolio/${project.slug}`;
   return (
-    <article className={`${styles.card} ${styles.flagship}`} data-project={project.slug}>
+    <article id={`project-${project.slug}`} tabIndex={-1} className={`${styles.card} ${styles.flagship}`} data-project={project.slug}>
       <div className={styles.body}>
         <Heading className={styles.name}>
           <Link href={href} className={styles.nameLink}>
@@ -57,6 +60,7 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
         <div className={styles.actions}>
           <Link href={href} className={styles.readCta}>
             {project.study ? "Read the case study" : "Explore the product"}
+            <span className="sr-only">: {project.name}</span>
             <span className={styles.arrow} aria-hidden="true">→</span>
           </Link>
           <LiveLink project={project} />
@@ -80,7 +84,7 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
   const Heading = heading;
   const href = `/portfolio/${project.slug}`;
   return (
-    <article className={`${styles.card} ${styles.supporting}`} data-project={project.slug}>
+    <article id={`project-${project.slug}`} tabIndex={-1} className={`${styles.card} ${styles.supporting}`} data-project={project.slug}>
       <div className={styles.mediaBlock}>
         <BrowserFrame
           src={project.shot.desktop}
@@ -103,6 +107,7 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
         <div className={styles.actions}>
           <Link href={href} className={styles.readCtaSmall}>
             Read the case study
+            <span className="sr-only">: {project.name}</span>
             <span className={styles.arrow} aria-hidden="true">→</span>
           </Link>
           <LiveLink project={project} />
@@ -124,8 +129,7 @@ export function SupportingGrid({ projects, heading = "h3" }: { projects: Project
 
 /** Mix established products with newer work; private previews follow live products. */
 export function SelectedWorkCards({ heading = "h3" }: { heading?: HeadingLevel } = {}) {
-  const order = ["digilearn", "worklane", "apprenticelog", "passagewell", "electracore", "school-results", "innera"];
-  return order.map((slug, index) => {
+  return SELECTED_ORDER.map((slug, index) => {
     const project = FLAGSHIPS.find((item) => item.slug === slug);
     return project
       ? <FlagshipCard key={slug} project={project} priority={index === 0} heading={heading} />
@@ -134,8 +138,21 @@ export function SelectedWorkCards({ heading = "h3" }: { heading?: HeadingLevel }
 }
 
 export function ProjectShowcase() {
+  const catalog = [...FLAGSHIPS, ...RECENT_PLATFORMS, ...SUPPORTING];
+  const order = [...SELECTED_ORDER, ...SUPPORTING.map((project) => project.slug)];
   return (
     <>
+      <nav className={styles.projectIndex} aria-label="Jump to a project">
+        <p className={styles.indexLabel}>Jump to a project <span aria-hidden="true">↓</span></p>
+        <ul className={styles.indexList}>
+          {order.map((slug) => {
+            const project = catalog.find((item) => item.slug === slug);
+            return project ? (
+              <li key={slug}><a className={styles.indexLink} href={`#project-${slug}`}>{project.name}</a></li>
+            ) : null;
+          })}
+        </ul>
+      </nav>
       <div className={styles.flagshipStack}>
         <SelectedWorkCards heading="h2" />
       </div>

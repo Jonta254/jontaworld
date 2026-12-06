@@ -8,7 +8,7 @@ export default function RecentPlatforms({ slugs, heading = "h3" }: { slugs?: rea
   return (
     <>
         {RECENT_PLATFORMS.filter((project) => !slugs || slugs.includes(project.slug)).map((project) => (
-          <article key={project.slug} id={`project-${project.slug}`} data-project={project.slug} className={`${showcase.card} ${showcase.flagship} ${styles.project}`}>
+          <article key={project.slug} id={`project-${project.slug}`} tabIndex={-1} data-project={project.slug} className={`${showcase.card} ${showcase.flagship} ${styles.project}`}>
             <div className={showcase.body}>
               <Heading className={showcase.name}>{project.name}</Heading>
               <p className={showcase.outcome}>{project.description}</p>

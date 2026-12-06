@@ -76,6 +76,43 @@
 }
 
 /*  Card  */
+.projectIndex {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-4) var(--space-7);
+  margin-bottom: var(--space-8);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--line);
+}
+
+.indexLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  color: var(--muted);
+  font: var(--text-xs)/1.5 var(--font-mono);
+}
+
+.indexList { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.indexLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: var(--space-1);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: .3em;
+}
+.indexLink:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+@media (max-width: 620px) {
+  .projectIndex { grid-template-columns: 1fr; gap: var(--space-1); }
+  .indexList { column-gap: var(--space-3); }
+}
+
 .card {
   --project-wash: var(--sunken);
   --project-ink: var(--accent);

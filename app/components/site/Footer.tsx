@@ -24,7 +24,7 @@ export default function Footer() {
           <p className={styles.promptMeta}>Product direction · Interface design · Engineering</p>
           <Link className={styles.email} href="/contact">
             <MessageSquare className={styles.mailIcon} aria-hidden="true" />
-            Contact here
+            Start a project
             <span className={styles.arrow} aria-hidden="true">→</span>
           </Link>
         </div>
