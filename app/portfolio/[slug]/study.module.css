@@ -22,18 +22,6 @@
 
 .header::after { content: ""; width: min(8rem, 32vw); height: 3px; margin-top: var(--space-3); border-radius: var(--radius-full); background: color-mix(in srgb, var(--project-ink) 62%, transparent); }
 
-@media (max-width: 620px) {
-  .header { padding-block: var(--space-7); }
-  .title { font-size: clamp(2.45rem, 12vw, 2.9rem); overflow-wrap: anywhere; }
-  .summary { font-size: var(--text-base); max-width: 34ch; }
-  .lead, .closer, .depth, .body, .more { padding-inline: var(--space-4); }
-  .leadMedia { padding: var(--space-3); }
-}
-
-@media (max-width: 360px) {
-  .title { font-size: clamp(2.05rem, 10.5vw, 2.3rem); overflow-wrap: normal; }
-}
-
 .back {
   display: inline-flex;
   align-items: center;
@@ -453,3 +441,16 @@
 }
 
 .moreLink .arrow { grid-column: 2; grid-row: 1; color: var(--muted); }
+
+/* Keep responsive overrides after the base rules they replace. */
+@media (max-width: 620px) {
+  .header { padding-block: var(--space-7); }
+  .title { font-size: clamp(2.45rem, 12vw, 2.9rem); overflow-wrap: anywhere; }
+  .summary { font-size: var(--text-base); max-width: 34ch; }
+  .lead, .closer, .depth, .body, .more { padding-inline: var(--space-4); }
+  .leadMedia { padding: var(--space-3); }
+}
+
+@media (max-width: 360px) {
+  .title { font-size: clamp(2.05rem, 10.5vw, 2.3rem); }
+}

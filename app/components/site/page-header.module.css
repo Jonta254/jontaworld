@@ -35,12 +35,6 @@
   color: var(--header-accent);
 }
 
-@media (max-width: 620px) {
-  .header { padding-block: var(--space-8) var(--space-7); }
-  .title { font-size: clamp(2.5rem, 13vw, 3.25rem); max-width: 14ch; }
-  .lede { font-size: var(--text-base); max-width: 36ch; }
-}
-
 .title {
   font-size: var(--text-display);
   letter-spacing: -0.028em;
@@ -55,4 +49,10 @@
   line-height: var(--leading-base);
   color: var(--muted);
   max-width: 58ch;
+}
+
+@media (max-width: 620px) {
+  .header { padding-block: var(--space-8) var(--space-7); }
+  .title { font-size: clamp(2.5rem, 13vw, 3.25rem); max-width: 14ch; }
+  .lede { font-size: var(--text-base); max-width: 36ch; }
 }

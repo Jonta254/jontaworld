@@ -14,12 +14,6 @@
   .hero { padding-block: var(--space-10) var(--space-8); }
 }
 
-@media (max-width: 620px) {
-  .hero { padding-block: var(--space-8) var(--space-7); gap: var(--space-4); }
-  .headline { font-size: clamp(2.5rem, 13vw, 3.25rem); max-width: 14ch; }
-  .lede { font-size: var(--text-base); }
-}
-
 .kicker {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -203,6 +197,9 @@
 }
 
 @media (max-width: 620px) {
+  .hero { padding-block: var(--space-8) var(--space-7); gap: var(--space-4); }
+  .headline { font-size: clamp(2.5rem, 13vw, 3.25rem); max-width: 14ch; }
+  .lede { font-size: var(--text-base); }
   .profile, .tools { width: calc(100% - (2 * var(--space-4))); }
   .essay { padding-inline: var(--space-4); }
 }
