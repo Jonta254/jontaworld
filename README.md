@@ -55,6 +55,21 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+If Turbopack exits while starting its PostCSS child process on Windows (the error
+includes `node process exited before we could connect to it`), use the supported
+webpack commands:
+
+```bash
+npm run dev:webpack
+# Or build and serve a production preview:
+npm run build:webpack
+npm run start
+```
+
+Stop any production preview server before rebuilding. These commands work around the local
+compiler failure; the default development and cloud build commands still use
+Turbopack.
+
 ## Contact delivery
 
 The contact form sends through the FormSubmit AJAX endpoint. No private runtime credential is required. It accepts only explicit provider confirmation, prevents duplicate pending submissions, and retains entered text on failure or a 20-second timeout. Provider acceptance does not verify inbox delivery. FormSubmit processes the enquiry details; direct email alternatives remain available.
@@ -99,7 +114,26 @@ Writing artwork lives in `public/writing/`. Production pages reference optimized
 
 ## Deployment
 
-The project is designed for Vercel. The canonical production domain is `jontaworld.com`, served through Cloudflare and connected to the deployment origin.
+The canonical production domain, `jontaworld.com`, is served by the Cloudflare
+Worker `josiah-rawsignal`. Git pushes to `master` trigger its production build.
+Vercel also builds the repository, but a successful Vercel deployment alone does
+not confirm that the main domain has updated.
+
+Cloudflare's dashboard build settings currently use:
+
+- Build command: `npm run build`
+- Production deploy command: `npx wrangler deploy`
+- Non-production version command: `npx wrangler setup --yes && npx opennextjs-cloudflare build && npx wrangler versions upload`
+
+The setup step generates the Cloudflare configuration and installs the OpenNext
+adapter in the build environment. The version command uploads a preview without
+switching production traffic. Keep that setup step: running `wrangler versions
+upload` alone in this repository fails because there is no checked-in Worker
+entry-point configuration.
+
+Verify the `Workers Builds: josiah-rawsignal` check for the exact commit and check
+the main domain after deployment. Preview builds are available at
+[the audit branch preview](https://codex-site-audit-josiah-rawsignal.brianokindo2022.workers.dev).
 
 ## License
 
