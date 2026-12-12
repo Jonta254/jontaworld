@@ -18,9 +18,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} | Web and App Designer and Developer | ${SITE.brand}`,
-    // The pipe is the conventional title-tag separator, not prose punctuation.
-    template: `%s | ${SITE.name} ${SITE.brand}`,
+    default: `${SITE.name} | Web Designer & Developer | ${SITE.brand}`,
+    template: `%s | ${SITE.name} | ${SITE.brand}`,
   },
   description: `I design and build websites, apps, online stores and digital products from strategy to launch. View live work and start a project with ${SITE.name}.`,
   keywords: [
@@ -42,13 +41,13 @@ export const metadata: Metadata = {
     locale: "en_NZ",
     url: SITE.url,
     siteName: `${SITE.name} ${SITE.brand}`,
-    title: `${SITE.name} | Developer / ${SITE.brand}`,
+    title: `${SITE.name} | Web Designer & Developer`,
     description: `Design and engineering for the full web: apps, online stores, marketing sites, design systems, and brand. Explore live products, case studies, and clearly labelled development previews.`,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Josiah | Developer / jontAWorld" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Josiah | Web Designer & Developer | jontAWorld" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE.name} | Developer / ${SITE.brand}`,
+    title: `${SITE.name} | Web Designer & Developer`,
     description: SITE.positioning,
     images: ["/opengraph-image"],
   },
