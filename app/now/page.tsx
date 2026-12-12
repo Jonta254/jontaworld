@@ -31,7 +31,7 @@ export default function NowPage() {
               <span>{moment.label}</span>
             </div>
           ))}
-          <figcaption>Lessons from ElectraCore, ApprenticeLog, and TrailDesk. My current focus is listed below.</figcaption>
+          <figcaption>A few product screens across electrical learning, apprenticeship records, and trip planning.</figcaption>
         </figure>
 
         <p className={styles.pull}>

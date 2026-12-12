@@ -7,11 +7,12 @@ export type NowGroup = {
 export const NOW: NowGroup[] = [
   {
     label: "Building",
-    intro: "Real products, improved one useful decision at a time.",
+    intro: "A few current builds, each shaped around a different real-world need.",
     items: [
-      { title: "ElectraCore", note: "Making electrical lessons, diagrams, and calculators clearer for the moment they are actually needed." },
-      { title: "ApprenticeLog", note: "Reducing the distance between doing the work and recording it properly." },
-      { title: "This portfolio", note: "Learning how much trust can come from better words, stronger proof, and quieter design." },
+      { title: "Worklane", note: "Running an invited, unpaid pilot for product feedback and research studies, from a clear brief to a reviewed contribution." },
+      { title: "Passagewell", note: "Building a calm Scripture reading and reflection space, with personal notes kept on the reader’s device." },
+      { title: "School Results", note: "Developing an academic workspace for learner records, marks review, and draft reporting with synthetic preview data." },
+      { title: "Innera", note: "Exploring mental health education and discovery through a private demonstration with fictional providers." },
     ],
   },
   {
