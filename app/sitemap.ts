@@ -3,12 +3,15 @@ import { SITE } from "@/content/site";
 import { PROJECTS } from "@/content/projects";
 import { POSTS } from "@/content/blog";
 
+// The shared title template and homepage profile metadata were last
+// significantly updated on this date, across every indexable route.
+const LAST_SITE_WIDE_UPDATE = "2026-12-12";
+
 /* Derived from the real content, not a hand-maintained list , so it can never
    drift out of sync with the pages that actually exist (the previous version
    listed three portfolio slugs that had no page). */
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url;
-  const updated = SITE.updated;
 
   const statics: MetadataRoute.Sitemap = (
     [
@@ -20,21 +23,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { url: `${base}/now`, changeFrequency: "weekly", priority: 0.6 },
       { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.6 },
     ] as const
-  ).map((e) => ({ ...e, lastModified: updated }));
+  ).map((e) => ({ ...e, lastModified: LAST_SITE_WIDE_UPDATE }));
 
   const projects: MetadataRoute.Sitemap = PROJECTS.map((p) => ({
     url: `${base}/portfolio/${p.slug}`,
-    lastModified: updated,
+    lastModified: LAST_SITE_WIDE_UPDATE,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  const posts: MetadataRoute.Sitemap = POSTS.map((p) => ({
-    url: `${base}/blog/${p.slug}`,
-    lastModified: p.updated ?? p.published,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
+  const posts: MetadataRoute.Sitemap = POSTS.map((p) => {
+    const lastContentUpdate = p.updated ?? p.published;
+    return {
+      url: `${base}/blog/${p.slug}`,
+      lastModified: lastContentUpdate > LAST_SITE_WIDE_UPDATE
+        ? lastContentUpdate
+        : LAST_SITE_WIDE_UPDATE,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    };
+  });
 
   return [...statics, ...projects, ...posts];
 }

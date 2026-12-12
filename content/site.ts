@@ -26,7 +26,6 @@ export const SITE = {
   availability: "Available for digital work",
   email: "jontaworld@gmail.com",
   url: "https://jontaworld.com",
-  updated: "2026-08-27",
 } as const;
 
 export const NAV = [
