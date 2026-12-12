@@ -20,7 +20,7 @@ const jsonLd = {
       "@type": "ProfilePage",
       "@id": `${SITE.url}/#profile`,
       url: SITE.url,
-      name: `${SITE.name} | Developer / ${SITE.brand}`,
+      name: `${SITE.name} | Web Designer & Developer | ${SITE.brand}`,
       mainEntity: { "@id": `${SITE.url}/#josiah` },
     },
     {
