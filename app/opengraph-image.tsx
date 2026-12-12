@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE } from "@/content/site";
 
 export const alt = "Josiah. I design and build websites and apps, start to finish.";
 export const size = { width: 1200, height: 630 };
@@ -62,7 +63,7 @@ export default function OgImage() {
             }}
           >
             <div style={{ width: 10, height: 10, borderRadius: 5, background: ACCENT, display: "flex" }} />
-            Available for remote work across timezones
+            {SITE.availability}
           </div>
           <div
             style={{
@@ -92,7 +93,7 @@ export default function OgImage() {
           }}
         >
           <div style={{ display: "flex" }}>Designer and developer</div>
-          <div style={{ display: "flex", color: ACCENT }}>Five live products</div>
+          <div style={{ display: "flex", color: ACCENT }}>Websites, apps &amp; systems</div>
         </div>
       </div>
     ),
