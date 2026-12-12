@@ -77,10 +77,10 @@
 
 /*  Card  */
 .projectIndex {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: var(--space-4) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
   margin-bottom: var(--space-8);
   padding-block: var(--space-4);
   border-block: 1px solid var(--line);
@@ -109,7 +109,7 @@
 .indexLink:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 @media (max-width: 620px) {
-  .projectIndex { grid-template-columns: 1fr; gap: var(--space-1); }
+  .projectIndex { gap: var(--space-1); }
   .indexList { column-gap: var(--space-3); }
 }
 
