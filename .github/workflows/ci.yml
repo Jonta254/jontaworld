@@ -24,6 +24,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Show advisory details instead of only npm ci's summary. Stop the release
+      # for high/critical findings; moderate/low findings remain visible for review.
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Type check
         run: npx tsc --noEmit
 

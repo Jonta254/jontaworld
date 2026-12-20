@@ -91,6 +91,8 @@ npm run test:build
 
 `check:links` distinguishes confirmed missing destinations (HTTP 404/410) from unverified requests (for example DNS, access restrictions or timeouts). Both fail the release gate, but unverified destinations should be rechecked from a network with internet access rather than treated as dead links.
 
+CI also prints npm advisory details for the full dependency tree and production-only dependencies. High and critical advisories fail the build; lower-severity findings remain visible for review. Review suggested upgrades rather than running `npm audit fix --force` automatically.
+
 For local browser regression checks on Windows with Chrome installed, start the production preview with `npm run start -- --port 3087`, then run `npm run test:browser`. FormSubmit requests are intercepted; these checks never send real enquiries. `BASE_URL=http://localhost:3087` and `AUDIT_OUT=.audit/after` can be set before `npm run audit:responsive` to check the local sitemap at six viewport widths.
 
 `npm run test:rendering` checks homepage heading discovery with Chrome accessibility activated, normal-browser find-in-page and focused links, all project cards, overflow, layout shift and print at six widths. `npm run profile:rendering` runs three alternating cold-page comparisons with homepage section deferral enabled and disabled. Run profiling after other browser checks finish; reports default to ignored `.audit/` directories. See the [rendering audit](docs/audit/2026-10-08/README.md) for evidence and limits.
