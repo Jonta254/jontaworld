@@ -85,7 +85,9 @@ export default function ContactForm() {
         <p>Send a project enquiry by email. Name, email and message are required.</p>
       </div>
 
-      <form ref={formRef} className={styles.form} onSubmit={submit} aria-busy={state === "sending"} onInput={(event) => {
+      {/* A native submission before hydration must never put the enquiry in a GET URL. */}
+      <noscript><p className={styles.formNote}>The enquiry form requires JavaScript. Please use the direct email options below instead.</p></noscript>
+      <form ref={formRef} method="post" className={styles.form} onSubmit={submit} aria-busy={state === "sending"} onInput={(event) => {
         const field = event.target;
         if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
           field.setCustomValidity("");

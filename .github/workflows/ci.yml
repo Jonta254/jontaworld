@@ -38,6 +38,9 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: 1
 
+      - name: Verify generated routes and search metadata
+        run: npm run test:build
+
       - name: Check bundle size
         run: |
           BUILD_SIZE=$(du -sh .next/static 2>/dev/null | cut -f1 || echo "N/A")

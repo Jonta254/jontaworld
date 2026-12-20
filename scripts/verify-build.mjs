@@ -1,0 +1,72 @@
+/** Offline regression gate for the actual production build, not source guesses. */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const origin = 'https://jontaworld.com';
+const build = join('.next', 'server', 'app');
+const read = name => readFileSync(join(build, name), 'utf8');
+const manifest = JSON.parse(readFileSync('.next/prerender-manifest.json', 'utf8'));
+const fileFor = route => route === '/' ? 'index.html' : `${route.slice(1)}.html`;
+const sitemap = read('sitemap.xml.body');
+const entries = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
+const routes = entries.map(url => url.pathname);
+assert.ok(routes.length > 0, 'Sitemap must contain indexable pages');
+assert.equal(new Set(routes).size, routes.length, 'Duplicate sitemap route');
+for (const url of entries) {
+  assert.equal(url.origin, origin, `Noncanonical sitemap host: ${url}`);
+  assert.equal(url.search + url.hash, '', `Unexpected query or fragment: ${url}`);
+}
+
+// All public, prerendered HTML pages should be present, not merely the URLs
+// already listed in the sitemap. Metadata assets and private Next routes are excluded.
+const publicHtml = Object.keys(manifest.routes).filter(route =>
+  !route.startsWith('/_') && existsSync(join(build, fileFor(route))));
+assert.deepEqual([...routes].sort(), publicHtml.sort(), 'Sitemap and built pages differ');
+
+const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}(?=\\s|/?>)[^>]*>`, 'gi'))].map(m => m[0]);
+const attr = (tag, name) => tag?.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`, 'i'))?.[1];
+const meta = (html, name) => tags(html, 'meta').filter(tag => attr(tag, 'name') === name).map(tag => attr(tag, 'content'));
+const links = (html, rel) => tags(html, 'link').filter(tag => attr(tag, 'rel') === rel);
+const titles = new Set();
+const descriptions = new Set();
+
+for (const [index, route] of routes.entries()) {
+  const html = read(fileFor(route));
+  const title = html.match(/<title>([^<]+)<\/title>/i)?.[1];
+  assert.ok(title && !titles.has(title), `${route}: missing or duplicate title`);
+  titles.add(title);
+  const [description] = meta(html, 'description');
+  assert.ok(description?.trim() && !descriptions.has(description), `${route}: missing or duplicate description`);
+  descriptions.add(description);
+  assert.equal(tags(html, 'h1').length, 1, `${route}: expected exactly one h1`);
+  const canonicals = links(html, 'canonical');
+  assert.equal(canonicals.length, 1, `${route}: expected exactly one canonical`);
+  assert.equal(new URL(attr(canonicals[0], 'href')).href, entries[index].href, `${route}: canonical differs from sitemap`);
+  assert.ok(meta(html, 'robots').length && !meta(html, 'robots').some(value => /\bnoindex\b/i.test(value)), `${route}: unexpected noindex`);
+  assert.ok(links(html, 'alternate').some(tag => attr(tag, 'type') === 'application/rss+xml' && attr(tag, 'href') === `${origin}/feed.xml`), `${route}: RSS discovery missing`);
+  for (const img of tags(html, 'img')) assert.notEqual(attr(img, 'alt'), undefined, `${route}: image missing alt attribute`);
+  for (const anchor of tags(html, 'a')) {
+    const href = attr(anchor, 'href');
+    if (!href?.startsWith('/') || href.startsWith('//')) continue;
+    const { pathname } = new URL(href, origin);
+    assert.ok(routes.includes(pathname) || existsSync(join('public', pathname.slice(1))) || existsSync(join(build, `${pathname.slice(1)}.body`)), `${route}: broken internal link ${href}`);
+  }
+  console.log(`PASS ${route}`);
+}
+
+const robots = read('robots.txt.body');
+assert.match(robots, /(?:^|\n)Allow: \/\s*(?:\n|$)/);
+assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+const feed = read('feed.xml.body');
+for (const route of routes.filter(route => route.startsWith('/blog/'))) {
+  assert.ok(feed.includes(`<link>${origin}${route}</link>`), `RSS missing ${route}`);
+}
+const webManifest = JSON.parse(read('manifest.webmanifest.body'));
+for (const icon of webManifest.icons) assert.ok(existsSync(join('public', icon.src.slice(1))), `Missing manifest icon ${icon.src}`);
+assert.ok(tags(read('contact.html'), 'form').some(tag => attr(tag, 'method') === 'post'), 'Contact form must not default to GET before hydration');
+const notFound = read('_not-found.html');
+assert.equal(JSON.parse(read('_not-found.meta')).status, 404, 'Missing page must return 404');
+assert.ok(meta(notFound, 'robots').some(value => /\bnoindex\b/i.test(value)), '404 must not be indexed');
+assert.equal(links(notFound, 'canonical').length, 0, '404 must not canonicalize to the homepage');
+console.log(`PASS ${routes.length} indexable pages, internal links, RSS, robots, manifest, and 404`);
