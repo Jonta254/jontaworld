@@ -105,3 +105,25 @@ jobs:
           uploadArtifacts: true
           temporaryPublicStorage: true
           configPath: .lighthouserc.json
+
+      - name: Explain failed accessibility audits
+        if: failure()
+        run: |
+          node --input-type=module <<'JS'
+          import { existsSync, readdirSync, readFileSync } from 'node:fs';
+          const directory = '.lighthouseci';
+          if (!existsSync(directory)) process.exit(0);
+          for (const file of readdirSync(directory).filter(name => /^lhr-.*\.json$/.test(name))) {
+            const report = JSON.parse(readFileSync(`${directory}/${file}`, 'utf8'));
+            if (report.categories?.accessibility?.score === 1) continue;
+            console.log(report.finalDisplayedUrl ?? report.finalUrl);
+            for (const { id, weight } of report.categories?.accessibility?.auditRefs ?? []) {
+              const audit = report.audits[id];
+              if (!weight || audit?.score === null || audit?.score === 1) continue;
+              console.log(`${id}: ${audit.title} (${audit.score})`);
+              for (const item of audit.details?.items ?? []) {
+                console.log(item.node?.selector ?? '', item.node?.snippet ?? '', item.node?.explanation ?? '');
+              }
+            }
+          }
+          JS
