@@ -153,6 +153,7 @@ export default function HomePage() {
       </Section>
 
       <Section
+        id="services"
         className={styles.deferredServices}
         eyebrow="Services"
         title="What I can build for you."

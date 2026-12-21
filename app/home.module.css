@@ -69,7 +69,7 @@
 }
 .deferredWork { --section-height: 4850px; scroll-margin-top: 80px; }
 .deferredPrinciples { --section-height: 1050px; }
-.deferredServices { --section-height: 3900px; }
+.deferredServices { --section-height: 3900px; scroll-margin-top: 80px; }
 
 @media (max-width: 350px) {
   .deferredWork { --section-height: 4950px; }

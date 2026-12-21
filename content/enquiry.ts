@@ -19,3 +19,17 @@ export function enquiryTopic(search: string): string {
   const id = new URLSearchParams(search).get("service");
   return ENQUIRY_SERVICES.find(service => service.id === id)?.label ?? "";
 }
+
+/** Recommend a service from the type of work shown, not from visitor data. */
+const CASE_SERVICES: Readonly<Record<string, string>> = {
+  "pure-entertainment": "02",
+  apprenticelog: "03",
+  electracore: "03",
+  traildesk: "03",
+  safesignal: "03",
+  digilearn: "03",
+};
+
+export function caseStudyEnquiryHref(slug: string): string {
+  return serviceEnquiryHref(Object.hasOwn(CASE_SERVICES, slug) ? CASE_SERVICES[slug] : "");
+}

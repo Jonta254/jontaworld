@@ -9,7 +9,7 @@ async function load(path) {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 }
 
-const { ENQUIRY_SERVICES, serviceEnquiryHref, enquiryTopic } = await load('../content/enquiry.ts');
+const { ENQUIRY_SERVICES, serviceEnquiryHref, enquiryTopic, caseStudyEnquiryHref } = await load('../content/enquiry.ts');
 const { searchDirectory } = await load('../content/project-directory.ts');
 
 test('every service referral resolves to its labelled contact option', () => {
@@ -22,6 +22,14 @@ test('every service referral resolves to its labelled contact option', () => {
   assert.equal(enquiryTopic('?service=unknown'), '');
   assert.equal(enquiryTopic('?service=%3Cscript%3E'), '');
   assert.equal(serviceEnquiryHref('unknown'), '/contact#enquiry');
+});
+
+test('case study recommendations resolve only to known service options', () => {
+  assert.equal(caseStudyEnquiryHref('pure-entertainment'), '/contact?service=02#enquiry');
+  for (const slug of ['apprenticelog', 'electracore', 'traildesk', 'safesignal', 'digilearn']) {
+    assert.equal(caseStudyEnquiryHref(slug), '/contact?service=03#enquiry');
+  }
+  for (const slug of ['unknown', '__proto__', 'constructor', '<script>']) assert.equal(caseStudyEnquiryHref(slug), '/contact#enquiry');
 });
 
 test('directory search covers name, technology and status without reordering projects', () => {

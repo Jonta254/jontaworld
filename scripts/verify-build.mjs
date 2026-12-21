@@ -73,6 +73,12 @@ assert.deepEqual([...new Set(projectJumps)].sort(), projectIds.map(id => `#${id}
 assert.ok(tags(read('contact.html'), 'section').some(tag => attr(tag, 'id') === 'enquiry'), 'Service enquiry links must have a real target');
 const serviceLinks = tags(read('index.html'), 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
 assert.equal(new Set(serviceLinks).size, 7, 'Each service should link to its specific enquiry');
+assert.ok(tags(read('index.html'), 'a').some(tag => attr(tag, 'href') === '#services'), 'Home should link directly to services');
+assert.ok(tags(read('index.html'), 'section').some(tag => attr(tag, 'id') === 'services'), 'Service shortcut needs a real target');
+for (const route of routes.filter(route => route.startsWith('/portfolio/'))) {
+  assert.ok(tags(read(fileFor(route)), 'a').some(tag => /^\/contact\?service=\d{2}#enquiry$/.test(attr(tag, 'href') ?? '')), `Case study needs a targeted enquiry link: ${route}`);
+}
+assert.ok(tags(read('contact.html'), 'nav').some(tag => attr(tag, 'id') === 'contact-options'), 'Email fallback needs a real target');
 const notFound = read('_not-found.html');
 assert.equal(JSON.parse(read('_not-found.meta')).status, 404, 'Missing page must return 404');
 assert.ok(meta(notFound, 'robots').some(value => /\bnoindex\b/i.test(value)), '404 must not be indexed');

@@ -12,14 +12,14 @@ export default function Hero() {
         <p className={styles.lede}>I design and build websites, web apps, and internal tools, from the interface to the system behind it. Clear, fast, and made for real use.</p>
         <div className={styles.actions}>
           <a href="#work" className={styles.primary}>See the work <span aria-hidden="true">→</span></a>
-          <Link href="/contact" className={styles.secondary}>Start a project</Link>
+          <Link href="/contact#enquiry" className={styles.secondary}>Start a project</Link>
         </div>
         <p className={styles.signature}>Product direction <span>/</span> Interface design <span>/</span> Engineering</p>
       </div>
       <PlatformOrbit />
       <div className={styles.footer}>
         <span>From first decision to production.</span>
-        <a href="#work">Explore the work <span aria-hidden="true">↓</span></a>
+        <a href="#services">Explore services <span aria-hidden="true">↓</span></a>
       </div>
     </section>
   );

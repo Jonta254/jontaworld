@@ -52,6 +52,33 @@ try {
   assert.equal(await page.$eval('select[name="projectType"]', select => select.value), 'Online store');
   await page.goto(`${base}/contact?service=unknown#enquiry`, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.$eval('select[name="projectType"]', select => select.value), '');
+  await page.goto(`${base}/portfolio/apprenticelog`, { waitUntil: 'domcontentloaded' });
+  await page.click('a[href="/contact?service=03#enquiry"]');
+  await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Web app or internal tool');
+  // Fake provider and clipboard; no actual message or OS clipboard writes.
+  await page.evaluate(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = (input, options) => String(input).startsWith('https://formsubmit.co/')
+      ? Promise.resolve(new Response(JSON.stringify({ success: window.__mockSuccess === true }), { status: 200 }))
+      : original(input, options);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.__copiedDraft = text; } } });
+  });
+  await page.type('input[name="name"]', 'Test Visitor');
+  await page.type('input[name="email"]', 'test@example.invalid');
+  const message = 'This is a simulated enquiry for a browser test.';
+  await page.type('textarea[name="message"]', message);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-state="error"]');
+  assert.equal(await page.$eval('textarea[name="message"]', field => field.value), message);
+  await page.click('button[type="button"]:has(+ a[href="#contact-options"])');
+  await page.waitForFunction(() => typeof window.__copiedDraft === 'string');
+  assert.ok((await page.evaluate(() => window.__copiedDraft)).includes(message));
+  await page.evaluate(() => { window.__mockSuccess = true; });
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-state="sent"]');
+  assert.equal(await page.$eval('textarea[name="message"]', field => field.value), '');
+  assert.equal(await page.$('a[href="#contact-options"]'), null);
+  console.log('PASS case study enquiry, simulated provider failure, copy recovery, and confirmation reset');
   console.log('PASS mobile directory search, clear, project jump and editable service referral');
 } finally {
   await browser?.close();
