@@ -1,0 +1,59 @@
+/** Exercise the built preview, using no external services or real enquiries. */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
+import puppeteer from 'puppeteer-core';
+
+const browserPath = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(path => path && existsSync(path));
+assert.ok(browserPath, 'Set CHROME_PATH to an installed Chrome or Chromium');
+const base = 'http://127.0.0.1:3087';
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3087'], { stdio: 'inherit' });
+let browser;
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    if (server.exitCode !== null) throw new Error(`Preview exited: ${server.exitCode}`);
+    try { ready = (await fetch(base, { signal: AbortSignal.timeout(1000) })).ok; } catch { /* Wait for Next. */ }
+    if (ready) break;
+    await delay(500);
+  }
+  assert.ok(ready, 'Local preview did not start');
+  browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844 });
+  await page.setRequestInterception(true);
+  page.on('request', request => {
+    // Do not send enquiry information or analytics to any third party.
+    if (new URL(request.url()).origin === base) void request.continue();
+    else void request.abort();
+  });
+  await page.goto(`${base}/portfolio`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#project-search:not(:disabled)');
+  const count = () => page.$$eval('#project-directory-results li', nodes => nodes.length);
+  const total = await count();
+  assert.ok(total >= 10);
+  await page.type('#project-search', 'ApprenticeLog');
+  await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 1);
+  assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-apprenticelog');
+  await page.click('#project-directory-results a');
+  await page.waitForFunction(() => location.hash === '#project-apprenticelog');
+  await page.click('button[aria-label="Clear project search"]');
+  await page.waitForFunction(expected => document.querySelectorAll('#project-directory-results li').length === expected, {}, total);
+  await page.type('#project-search', 'no-such-project-12345');
+  await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 0);
+  assert.equal(await page.$$eval('article[data-project]', nodes => nodes.length), total, 'Search must never hide the full portfolio');
+
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  const referral = await page.$eval('a[href="/contact?service=02#enquiry"]', link => link.href);
+  await page.goto(referral, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Business website');
+  await page.select('select[name="projectType"]', 'Online store');
+  assert.equal(await page.$eval('select[name="projectType"]', select => select.value), 'Online store');
+  await page.goto(`${base}/contact?service=unknown#enquiry`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await page.$eval('select[name="projectType"]', select => select.value), '');
+  console.log('PASS mobile directory search, clear, project jump and editable service referral');
+} finally {
+  await browser?.close();
+  server.kill();
+}

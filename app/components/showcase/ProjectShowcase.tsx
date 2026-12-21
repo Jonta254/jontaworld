@@ -6,6 +6,7 @@ import { BrowserFrame, PhoneFrame } from "./BrowserFrame";
 import styles from "./showcase.module.css";
 import RecentPlatforms from "../home/RecentPlatforms";
 import { RECENT_PLATFORMS } from "@/content/recent-platforms";
+import ProjectDirectory from "./ProjectDirectory";
 
 const SELECTED_ORDER = ["digilearn", "worklane", "apprenticelog", "passagewell", "electracore", "school-results", "innera"];
 
@@ -140,19 +141,19 @@ export function SelectedWorkCards({ heading = "h3" }: { heading?: HeadingLevel }
 export function ProjectShowcase() {
   const catalog = [...FLAGSHIPS, ...RECENT_PLATFORMS, ...SUPPORTING];
   const order = [...SELECTED_ORDER, ...SUPPORTING.map((project) => project.slug)];
+  const entries = order.flatMap(slug => {
+    const project = catalog.find(item => item.slug === slug);
+    if (!project) return [];
+    return [{ slug, name: project.name,
+      status: "status" in project ? project.status : "Case study",
+      keywords: "description" in project
+        ? `${project.category} ${project.description} ${project.stack}`
+        : `${project.outcome} ${project.stack.join(" ")}`,
+    }];
+  });
   return (
     <>
-      <nav className={styles.projectIndex} aria-label="Jump to a project">
-        <p className={styles.indexLabel}>Jump to a project <span aria-hidden="true">↓</span></p>
-        <ul className={styles.indexList}>
-          {order.map((slug) => {
-            const project = catalog.find((item) => item.slug === slug);
-            return project ? (
-              <li key={slug}><a className={styles.indexLink} href={`#project-${slug}`}>{project.name}</a></li>
-            ) : null;
-          })}
-        </ul>
-      </nav>
+      <ProjectDirectory entries={entries} />
       <div className={styles.flagshipStack}>
         <SelectedWorkCards heading="h2" />
       </div>

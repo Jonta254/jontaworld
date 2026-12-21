@@ -65,6 +65,14 @@ for (const route of routes.filter(route => route.startsWith('/blog/'))) {
 const webManifest = JSON.parse(read('manifest.webmanifest.body'));
 for (const icon of webManifest.icons) assert.ok(existsSync(join('public', icon.src.slice(1))), `Missing manifest icon ${icon.src}`);
 assert.ok(tags(read('contact.html'), 'form').some(tag => attr(tag, 'method') === 'post'), 'Contact form must not default to GET before hydration');
+const portfolio = read('portfolio.html');
+const projectIds = tags(portfolio, 'article').map(tag => attr(tag, 'id')).filter(id => id?.startsWith('project-'));
+const projectJumps = tags(portfolio, 'a').map(tag => attr(tag, 'href')).filter(href => href?.startsWith('#project-'));
+assert.ok(projectIds.length > 0, 'Portfolio should contain project cards');
+assert.deepEqual([...new Set(projectJumps)].sort(), projectIds.map(id => `#${id}`).sort(), 'Every project must remain linked before JavaScript');
+assert.ok(tags(read('contact.html'), 'section').some(tag => attr(tag, 'id') === 'enquiry'), 'Service enquiry links must have a real target');
+const serviceLinks = tags(read('index.html'), 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
+assert.equal(new Set(serviceLinks).size, 7, 'Each service should link to its specific enquiry');
 const notFound = read('_not-found.html');
 assert.equal(JSON.parse(read('_not-found.meta')).status, 404, 'Missing page must return 404');
 assert.ok(meta(notFound, 'robots').some(value => /\bnoindex\b/i.test(value)), '404 must not be indexed');

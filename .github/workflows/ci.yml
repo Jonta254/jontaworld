@@ -41,6 +41,9 @@ jobs:
       - name: Contact confirmation regression
         run: npm run test:contact
 
+      - name: Visitor journey regression
+        run: npm run test:journey
+
       - name: Build
         run: npm run build
         env:
@@ -48,6 +51,9 @@ jobs:
 
       - name: Verify generated routes and search metadata
         run: npm run test:build
+
+      - name: Verify visitor journey in Chrome
+        run: npm run test:journey:browser
 
       - name: Check bundle size
         run: |

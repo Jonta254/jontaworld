@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import styles from "./contact.module.css";
 import { providerAccepted } from "./submission";
+import { ENQUIRY_SERVICES, enquiryTopic } from "@/content/enquiry";
 
 type FormState = "idle" | "sending" | "sent" | "error";
 
@@ -13,6 +14,12 @@ export default function ContactForm() {
   const [state, setState] = useState<FormState>("idle");
   const [statusMessage, setStatusMessage] = useState("");
   const [messageLength, setMessageLength] = useState(0);
+
+  useEffect(() => {
+    const select = formRef.current?.elements.namedItem("projectType");
+    // Only accept one of our public service IDs. Never overwrite a visitor's choice.
+    if (select instanceof HTMLSelectElement && !select.value) select.value = enquiryTopic(window.location.search);
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,7 +85,7 @@ export default function ContactForm() {
   }
 
   return (
-    <section className={styles.formSection} aria-labelledby="message-title">
+    <section id="enquiry" className={styles.formSection} aria-labelledby="message-title">
       <div className={styles.formIntro}>
         <p className={styles.label}>Send a message</p>
         <h2 id="message-title">Write to me here.</h2>
@@ -109,12 +116,8 @@ export default function ContactForm() {
           <span>What can I help with? (optional)</span>
           <select name="projectType" defaultValue="" disabled={state === "sending"}>
             <option value="">Choose one if useful</option>
-            <option>Website</option>
-            <option>Web app or internal tool</option>
-            <option>Online store</option>
-            <option>Landing page</option>
-            <option>Logo or visual identity</option>
-            <option>Website improvement</option>
+            <option>Website (not sure which type)</option>
+            {ENQUIRY_SERVICES.map(service => <option key={service.id}>{service.label}</option>)}
             <option>Role or collaboration</option>
             <option>Something else</option>
           </select>
