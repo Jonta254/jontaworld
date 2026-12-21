@@ -106,7 +106,7 @@ jobs:
           temporaryPublicStorage: true
           configPath: .lighthouserc.json
 
-      - name: Explain failed accessibility audits
+      - name: Explain failed Lighthouse audits
         if: failure()
         run: |
           node --input-type=module <<'JS'
@@ -115,9 +115,18 @@ jobs:
           if (!existsSync(directory)) process.exit(0);
           for (const file of readdirSync(directory).filter(name => /^lhr-.*\.json$/.test(name))) {
             const report = JSON.parse(readFileSync(`${directory}/${file}`, 'utf8'));
-            if (report.categories?.accessibility?.score === 1) continue;
+            const { accessibility, performance } = report.categories ?? {};
+            if (accessibility?.score === 1 && performance?.score >= .95) continue;
             console.log(report.finalDisplayedUrl ?? report.finalUrl);
-            for (const { id, weight } of report.categories?.accessibility?.auditRefs ?? []) {
+            if (performance?.score < .95) {
+              console.log(`Performance score: ${performance.score}`);
+              for (const { id, weight } of performance.auditRefs ?? []) {
+                const audit = report.audits[id];
+                if (weight && audit?.score !== null && audit?.score < 1) console.log(`${id}: ${audit.displayValue ?? audit.numericValue} (score ${audit.score})`);
+              }
+            }
+            if (accessibility?.score === 1) continue;
+            for (const { id, weight } of accessibility?.auditRefs ?? []) {
               const audit = report.audits[id];
               if (!weight || audit?.score === null || audit?.score === 1) continue;
               console.log(`${id}: ${audit.title} (${audit.score})`);

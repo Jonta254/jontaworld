@@ -79,7 +79,7 @@
   background: #191c17;
   box-shadow: 0 12px 25px #0008;
   transform: translate(-50%, -50%) translate3d(var(--x), var(--y), 0) scale(var(--scale));
-  transition: transform .28s ease-out, opacity .28s;
+  transition: transform .28s ease-out;
   pointer-events: none;
 }
 
@@ -97,15 +97,19 @@
   align-items: center;
   gap: 6px;
   padding: 8px;
-  color: #d9dacb;
+  /* Keep the label on an opaque surface at every orbit depth. Only the
+     decorative screenshot fades; text contrast must not depend on rotation. */
+  background: #191c17;
+  color: #e9e9df;
   font: 8px/1 var(--font-mono);
 }
 
 .cardTitle i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
-.cardTitle span { margin-left: auto; color: #969b8e; }
+.cardTitle span { margin-left: auto; color: #b9bdb1; }
 
 .capture { position: relative; aspect-ratio: 1.6; }
-.capture img { object-fit: cover; object-position: top; }
+.capture img { object-fit: cover; object-position: top; opacity: var(--preview-opacity, 1); transition: opacity .28s; }
+.stage[data-dragging="true"] .capture img { transition: none; }
 
 .techCard {
   width: 32%;
@@ -283,5 +287,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
+  .card, .capture img { transition: none; }
 }
