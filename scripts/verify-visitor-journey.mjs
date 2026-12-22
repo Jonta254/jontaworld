@@ -38,6 +38,15 @@ try {
   assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-apprenticelog');
   await page.click('#project-directory-results a');
   await page.waitForFunction(() => location.hash === '#project-apprenticelog');
+  // An upward scroll restores the sticky navigation; center the control so
+  // a real pointer click cannot land on the newly visible header instead.
+  await page.$eval('button[aria-label="Clear project search"]', button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => {
+    const button = document.querySelector('button[aria-label="Clear project search"]');
+    if (!button) return false;
+    const rect = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+  });
   await page.click('button[aria-label="Clear project search"]');
   await page.waitForFunction(expected => document.querySelectorAll('#project-directory-results li').length === expected, {}, total);
   await page.type('#project-search', 'no-such-project-12345');
