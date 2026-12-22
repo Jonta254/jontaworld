@@ -20,6 +20,7 @@ export default function Services() {
           </li>
         ))}
       </ol>
+      <Link className={styles.serviceEnquiry} href="/services">Explore the full service guide</Link>
       <section className={styles.process} aria-labelledby="process-title">
         <div><p className={styles.processLabel}>How a project moves</p><h3 id="process-title">A clear path from problem to launch.</h3></div>
         <ol>

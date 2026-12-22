@@ -49,7 +49,7 @@ export default function Nav() {
   }, []);
 
   useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 620px)");
+    const mobile = window.matchMedia("(max-width: 760px)");
     let frame = 0;
 
     lastScrollY.current = window.scrollY;

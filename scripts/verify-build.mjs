@@ -73,6 +73,14 @@ assert.deepEqual([...new Set(projectJumps)].sort(), projectIds.map(id => `#${id}
 assert.ok(tags(read('contact.html'), 'section').some(tag => attr(tag, 'id') === 'enquiry'), 'Service enquiry links must have a real target');
 const serviceLinks = tags(read('index.html'), 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
 assert.equal(new Set(serviceLinks).size, 7, 'Each service should link to its specific enquiry');
+const services = read('services.html');
+const guideLinks = tags(services, 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
+assert.deepEqual([...new Set(guideLinks)].sort(), [...new Set(serviceLinks)].sort(), 'Service guide and homepage should offer the same enquiry choices');
+const guideSections = tags(services, 'section').map(tag => attr(tag, 'id')).filter(id => /^service-\d{2}$/.test(id ?? ''));
+const guideJumps = tags(services, 'a').map(tag => attr(tag, 'href')).filter(href => /^#service-\d{2}$/.test(href ?? ''));
+assert.equal(guideSections.length, 7, 'Every service needs its own section');
+assert.deepEqual([...new Set(guideJumps)].sort(), guideSections.map(id => `#${id}`).sort(), 'Every service needs a working jump link');
+for (const route of routes) assert.ok(tags(read(fileFor(route)), 'a').some(tag => attr(tag, 'href') === '/services'), `${route}: service guide should be discoverable from navigation`);
 assert.ok(tags(read('index.html'), 'a').some(tag => attr(tag, 'href') === '#services'), 'Home should link directly to services');
 assert.ok(tags(read('index.html'), 'section').some(tag => attr(tag, 'id') === 'services'), 'Service shortcut needs a real target');
 for (const route of routes.filter(route => route.startsWith('/portfolio/'))) {

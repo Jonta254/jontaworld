@@ -141,7 +141,7 @@
   .brandMark { display: none; }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 760px) {
   /* Reserve both rows while the visible header compacts. Its transparent
      remainder passes pointer events through to the page underneath. */
   .slot { height: calc(var(--tap) * 2 + 1px); }
@@ -207,7 +207,7 @@
   .link::after { left: var(--space-2); right: var(--space-2); bottom: 6px; }
 }
 
-@media (max-width: 620px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .links { transition: none; }
 }
 

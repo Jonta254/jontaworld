@@ -45,6 +45,20 @@ try {
   assert.equal(await page.$$eval('article[data-project]', nodes => nodes.length), total, 'Search must never hide the full portfolio');
 
   await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  await page.click('nav[aria-label="Primary"] a[href="/services"]');
+  await page.waitForFunction(() => location.pathname === '/services');
+  await page.waitForSelector('#service-04');
+  await page.click('a[href="#service-04"]');
+  await page.waitForFunction(() => location.hash === '#service-04');
+  for (const width of [320, 390, 720, 820]) {
+    await page.setViewport({ width, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Service guide overflows at ${width}px`);
+  }
+  await page.setViewport({ width: 390, height: 844 });
+  await page.click('#service-04 a[href="/contact?service=04#enquiry"]');
+  await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Online store');
+  console.log('PASS service guide navigation, mobile widths, in-page jump and store enquiry');
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
   const referral = await page.$eval('a[href="/contact?service=02#enquiry"]', link => link.href);
   await page.goto(referral, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Business website');

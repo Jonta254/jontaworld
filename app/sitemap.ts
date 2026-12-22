@@ -17,13 +17,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     [
       { url: base, changeFrequency: "weekly", priority: 1.0 },
       { url: `${base}/portfolio`, changeFrequency: "weekly", priority: 0.9 },
+      { url: `${base}/services`, changeFrequency: "monthly", priority: 0.9 },
       { url: `${base}/lab`, changeFrequency: "monthly", priority: 0.7 },
       { url: `${base}/about`, changeFrequency: "monthly", priority: 0.9 },
       { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.8 },
       { url: `${base}/now`, changeFrequency: "weekly", priority: 0.6 },
       { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.6 },
     ] as const
-  ).map((e) => ({ ...e, lastModified: LAST_SITE_WIDE_UPDATE }));
+  ).map((e) => ({ ...e, lastModified: e.url === `${base}/services` ? "2026-12-23" : LAST_SITE_WIDE_UPDATE }));
 
   const projects: MetadataRoute.Sitemap = PROJECTS.map((p) => ({
     url: `${base}/portfolio/${p.slug}`,

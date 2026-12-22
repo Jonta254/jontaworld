@@ -5,7 +5,7 @@
 .eyebrow, .label { color: var(--accent); font: var(--text-xs)/1.4 var(--font-mono); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .intro h1 { max-width: 17ch; margin-top: var(--space-4); font-size: clamp(3.8rem, 6vw, 5.5rem); line-height: .98; }
 .intro > p:last-child { max-width: 48ch; margin-top: var(--space-5); color: var(--muted); font-size: var(--text-lg); line-height: var(--leading-base); }
-.formSection { margin-top: var(--space-8); padding: clamp(var(--space-5), 5vw, var(--space-7)); border: 1px solid var(--line); border-radius: var(--radius-md); background: color-mix(in srgb, var(--project-blue-wash) 24%, var(--surface)); box-shadow: var(--shadow-1); }
+.formSection { margin-top: var(--space-8); scroll-margin-top: calc(var(--tap) * 2 + 12px); padding: clamp(var(--space-5), 5vw, var(--space-7)); border: 1px solid var(--line); border-radius: var(--radius-md); background: color-mix(in srgb, var(--project-blue-wash) 24%, var(--surface)); box-shadow: var(--shadow-1); }
 .formIntro h2 { margin-top: var(--space-2); font-size: var(--text-h2); }
 .formIntro > p:last-child { max-width: 48ch; margin-top: var(--space-2); color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-base); }
 .form { position: relative; display: grid; gap: var(--space-4); margin-top: var(--space-6); }
