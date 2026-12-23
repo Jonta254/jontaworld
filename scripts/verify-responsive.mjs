@@ -74,6 +74,12 @@ try {
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   const touchAction = await page.$eval('[data-dragging]', node => getComputedStyle(node).touchAction);
   assert.match(touchAction, /pan-y/, 'The mobile orbit must permit vertical scrolling');
+  const mobileSheet = await page.$eval('[data-orbit-thumbnail]', node => getComputedStyle(node).backgroundImage);
+  assert.match(mobileSheet, /orbit-sheet-mobile\.webp/, 'Phone viewport must use the compact screenshot sheet');
+  await page.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  const desktopSheet = await page.$eval('[data-orbit-thumbnail]', node => getComputedStyle(node).backgroundImage);
+  assert.match(desktopSheet, /orbit-sheet\.webp/, 'Desktop viewport must retain full-resolution screenshots');
   assert.equal(failures.length, 0, `${failures.length} of ${checked} responsive combinations failed`);
   console.log(`PASS ${checked} route/viewport combinations including 404, narrow reflow, landscape, tablet, desktop and touch scrolling`);
 } finally {

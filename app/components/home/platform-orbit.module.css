@@ -263,6 +263,11 @@
 
 @media (max-width: 480px) {
   .stage { height: 77cqw; margin-bottom: 32px; }
+  .thumbnail { background-image: url('/showcase/orbit-sheet-mobile.webp'); }
+  /* Smaller paint bounds on touch displays while keeping the orbit and depth. */
+  .sphere { box-shadow: inset -8px -6px 20px #0008, 0 6px 18px #0004; }
+  .card { box-shadow: 0 5px 10px #0008; }
+  .card[data-active="true"] { box-shadow: 0 6px 14px #0009, 0 0 0 1px #e39a6212; }
   .card,
   .techCard { width: 34%; }
   .cardTitle { padding: 6px; font-size: 6px; }
