@@ -135,7 +135,7 @@ export function SelectedWorkCards({ heading = "h3" }: { heading?: HeadingLevel }
   return SELECTED_ORDER.map((slug, index) => {
     const project = FLAGSHIPS.find((item) => item.slug === slug);
     return project
-      ? <FlagshipCard key={slug} project={project} priority={index === 0} heading={heading} />
+      ? <FlagshipCard key={slug} project={project} priority={index === 0 && heading === "h2"} heading={heading} />
       : <RecentPlatforms key={slug} slugs={[slug]} heading={heading} />;
   });
 }

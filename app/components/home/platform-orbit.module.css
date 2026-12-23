@@ -287,6 +287,19 @@
   .storageIcon { width: 42px; height: 42px; }
 }
 
+/* A vertical touch gesture should scroll the page, not trap the visitor in
+   the explorer. Horizontal dragging and explicit controls still rotate it. */
+@media (pointer: coarse) {
+  .stage, .cardLink, .techCard { touch-action: pan-y pinch-zoom; }
+}
+
+@media (max-width: 360px) {
+  .details { flex-wrap: wrap; }
+  .controls { margin-left: 0; }
+  .modes { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .cardTitle { min-width: 0; overflow-wrap: anywhere; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card, .capture img, .thumbnail { transition: none; }
 }

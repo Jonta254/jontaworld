@@ -211,21 +211,18 @@
   .links { transition: none; }
 }
 
-/* At 320px (WCAG 1.4.10 reflow, which is 400% zoom on a 1280 screen) the
-   wordmark and four links no longer fit on one line, so the row wraps to two.
-   Wrapping is used rather than tighter padding because it holds regardless of
-   font metrics or a longer label, and it avoids a hamburger for four links. */
+/* Keep all six destinations visible on small phones. The 44px touch height
+   remains unchanged; the compact labels use less horizontal space. */
 @media (max-width: 420px) {
   .links { justify-content: space-between; }
-  .link { padding-inline: var(--space-1); }
+  .link { min-width: 44px; justify-content: center; padding-inline: var(--space-1); font-size: .8125rem; white-space: nowrap; }
   .link::after { left: var(--space-1); right: var(--space-1); }
 }
 
 @media (max-width: 350px) {
   .brandName { font-size: var(--text-sm); }
   .mobileCta { padding-inline: 0; }
-  .links { justify-content: flex-start; }
-  .link { padding-inline: var(--space-2); }
+  .links { padding-inline: var(--space-2); }
 }
 
 @media print {
