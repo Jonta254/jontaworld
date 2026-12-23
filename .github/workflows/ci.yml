@@ -127,6 +127,19 @@ jobs:
             console.log(report.finalDisplayedUrl ?? report.finalUrl);
             if (performance?.score < .95) {
               console.log(`Performance score: ${performance.score}`);
+              // Keep diagnostic output focused on timing and selectors, not full reports.
+              for (const id of ['largest-contentful-paint-element', 'lcp-discovery-insight', 'lcp-phases-insight']) {
+                const audit = report.audits[id];
+                if (!audit) continue;
+                console.log(id, audit.displayValue ?? '');
+                const visit = (entry) => {
+                  if (!entry || typeof entry !== 'object') return;
+                  if (entry.node?.selector) console.log('LCP selector:', entry.node.selector);
+                  if (typeof entry.phase === 'string' && typeof entry.duration === 'number') console.log(entry.phase, entry.duration);
+                  for (const item of entry.items ?? []) visit(item);
+                };
+                visit(audit.details);
+              }
               for (const { id, weight } of performance.auditRefs ?? []) {
                 const audit = report.audits[id];
                 if (weight && audit?.score !== null && audit?.score < 1) console.log(`${id}: ${audit.displayValue ?? audit.numericValue} (score ${audit.score})`);
