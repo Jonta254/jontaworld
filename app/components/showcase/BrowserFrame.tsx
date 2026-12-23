@@ -61,7 +61,7 @@ export function BrowserFrame({
             width={width}
             height={height}
             sizes={sizes}
-            priority={priority}
+            {...(priority ? { preload: true } : { fetchPriority: "low" as const })}
             className={styles.shot}
           />
         </a>
@@ -86,6 +86,7 @@ export function PhoneFrame({ src, sizes = "105px" }: { src: string; sizes?: stri
         width={390}
         height={844}
         sizes={sizes}
+        fetchPriority="low"
         className={styles.phoneShot}
       />
     </div>

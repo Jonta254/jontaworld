@@ -48,7 +48,7 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
     <article id={`project-${project.slug}`} tabIndex={-1} className={`${styles.card} ${styles.flagship}`} data-project={project.slug}>
       <div className={styles.body}>
         <Heading className={styles.name}>
-          <Link href={href} className={styles.nameLink}>
+          <Link prefetch={false} href={href} className={styles.nameLink}>
             {project.name}
           </Link>
         </Heading>
@@ -60,7 +60,7 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
           ))}
         </ul>
         <div className={styles.actions}>
-          <Link href={href} className={styles.readCta}>
+          <Link prefetch={false} href={href} className={styles.readCta}>
             {project.study ? "Read the case study" : "Explore the product"}
             <span className="sr-only">: {project.name}</span>
             <span className={styles.arrow} aria-hidden="true">→</span>
@@ -96,7 +96,7 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
       </div>
       <div className={styles.body}>
         <Heading className={styles.name}>
-          <Link href={href} className={styles.nameLink}>
+          <Link prefetch={false} href={href} className={styles.nameLink}>
             {project.name}
           </Link>
         </Heading>
@@ -108,7 +108,7 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
           ))}
         </ul>
         <div className={styles.actions}>
-          <Link href={href} className={styles.readCtaSmall}>
+          <Link prefetch={false} href={href} className={styles.readCtaSmall}>
             Read the case study
             <span className="sr-only">: {project.name}</span>
             <span className={styles.arrow} aria-hidden="true">→</span>
