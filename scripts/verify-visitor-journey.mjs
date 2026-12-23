@@ -60,7 +60,7 @@ try {
 
   await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.$$eval('[data-orbit-thumbnail]', nodes => nodes.length), 10);
-  assert.ok(await page.$eval('[data-orbit-thumbnail]', node => getComputedStyle(node).backgroundImage.includes('orbit-sheet.webp')));
+  assert.ok(await page.$eval('[data-orbit-thumbnail]', node => getComputedStyle(node).backgroundImage.includes('orbit-sheet-mobile.webp')));
   await page.click('nav[aria-label="Primary"] a[href="/services"]');
   await page.waitForFunction(() => location.pathname === '/services');
   await page.waitForSelector('#service-04');
