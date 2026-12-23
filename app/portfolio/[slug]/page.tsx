@@ -119,7 +119,17 @@ export default async function ProjectPage({
           />
           <PhoneFrame src={project.shot.mobile} sizes="132px" />
         </div>
+        <nav className={styles.captureLinks} aria-label="Full-size project screenshots">
+          <a href={project.shot.desktop} target="_blank" rel="noopener noreferrer">Desktop capture <span aria-hidden="true">↗</span></a>
+          <a href={project.shot.mobile} target="_blank" rel="noopener noreferrer">Mobile capture <span aria-hidden="true">↗</span></a>
+          <a href={project.shot.feature} target="_blank" rel="noopener noreferrer">Feature capture <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
+
+      <section className={styles.scope} aria-labelledby="scope-heading">
+        <h2 id="scope-heading">Current product scope</h2>
+        <p>{project.summary}</p>
+      </section>
 
       <dl className={styles.facts}>
           {s && (

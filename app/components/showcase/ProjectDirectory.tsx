@@ -12,7 +12,9 @@ const serverHydrated = () => false;
 export default function ProjectDirectory({ entries }: { entries: DirectoryEntry[] }) {
   const ready = useSyncExternalStore(subscribe, hydrated, serverHydrated);
   const [query, setQuery] = useState("");
-  const results = searchDirectory(entries, query);
+  const [status, setStatus] = useState("");
+  const statuses = [...new Set(entries.map(entry => entry.status))];
+  const results = searchDirectory(entries, query, status);
 
   return (
     <nav className={styles.projectIndex} aria-label="Jump to a project">
@@ -25,7 +27,14 @@ export default function ProjectDirectory({ entries }: { entries: DirectoryEntry[
       <div className={styles.directorySearch}>
         <input id="project-search" type="search" value={query} onChange={event => setQuery(event.target.value)}
           disabled={!ready} placeholder="Try Next.js, learning or offline" autoComplete="off" aria-controls="project-directory-results" />
-        <button type="button" onClick={() => setQuery("")} disabled={!ready || !query} aria-label="Clear project search">Clear</button>
+        <button type="button" onClick={() => { setQuery(""); setStatus(""); }} disabled={!ready || (!query && !status)} aria-label="Clear project search">Clear</button>
+      </div>
+      <div className={styles.directoryFilter}>
+        <label htmlFor="project-status">Project status</label>
+        <select id="project-status" value={status} onChange={event => setStatus(event.target.value)} disabled={!ready} aria-controls="project-directory-results">
+          <option value="">All projects</option>
+          {statuses.map(option => <option key={option}>{option}</option>)}
+        </select>
       </div>
       <noscript><p className={styles.directoryEmpty}>Search requires JavaScript, but every project is linked below.</p></noscript>
       <ul id="project-directory-results" className={styles.indexList}>
@@ -37,7 +46,7 @@ export default function ProjectDirectory({ entries }: { entries: DirectoryEntry[
           </li>
         ))}
       </ul>
-      {results.length === 0 && <p className={styles.directoryEmpty}>No matches. Try a different name or technology, or clear your search.</p>}
+      {results.length === 0 && <p className={styles.directoryEmpty}>No matches. Try another term or status, or clear your search.</p>}
     </nav>
   );
 }

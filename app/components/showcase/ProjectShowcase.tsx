@@ -52,6 +52,7 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
             {project.name}
           </Link>
         </Heading>
+        <p className={styles.projectStatus}>Case study · Public product</p>
         <p className={styles.outcome}>{project.outcome}</p>
         <ul className={styles.stack}>
           {project.stack.map((s) => (
@@ -99,6 +100,7 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
             {project.name}
           </Link>
         </Heading>
+        <p className={styles.projectStatus}>Case study · Public product</p>
         <p className={styles.outcome}>{project.outcome}</p>
         <ul className={styles.stack} aria-label="Technology">
           {project.stack.slice(0, 3).map((item) => (

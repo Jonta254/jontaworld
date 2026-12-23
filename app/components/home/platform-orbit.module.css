@@ -108,8 +108,9 @@
 .cardTitle span { margin-left: auto; color: #b9bdb1; }
 
 .capture { position: relative; aspect-ratio: 1.6; }
+.thumbnail { position: absolute; inset: 0; background-image: url('/showcase/orbit-sheet.webp'); background-size: 500% 200%; background-repeat: no-repeat; opacity: var(--preview-opacity, 1); transition: opacity .28s; }
 .capture img { object-fit: cover; object-position: top; opacity: var(--preview-opacity, 1); transition: opacity .28s; }
-.stage[data-dragging="true"] .capture img { transition: none; }
+.stage[data-dragging="true"] :is(.capture img, .thumbnail) { transition: none; }
 
 .techCard {
   width: 32%;
@@ -287,5 +288,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .capture img { transition: none; }
+  .card, .capture img, .thumbnail { transition: none; }
 }

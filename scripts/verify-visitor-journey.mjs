@@ -33,6 +33,11 @@ try {
   const count = () => page.$$eval('#project-directory-results li', nodes => nodes.length);
   const total = await count();
   assert.ok(total >= 10);
+  await page.select('#project-status', 'Private demonstration');
+  await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 1);
+  assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-innera');
+  await page.select('#project-status', '');
+  await page.waitForFunction(expected => document.querySelectorAll('#project-directory-results li').length === expected, {}, total);
   await page.type('#project-search', 'ApprenticeLog');
   await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 1);
   assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-apprenticelog');
@@ -54,6 +59,8 @@ try {
   assert.equal(await page.$$eval('article[data-project]', nodes => nodes.length), total, 'Search must never hide the full portfolio');
 
   await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await page.$$eval('[data-orbit-thumbnail]', nodes => nodes.length), 10);
+  assert.ok(await page.$eval('[data-orbit-thumbnail]', node => getComputedStyle(node).backgroundImage.includes('orbit-sheet.webp')));
   await page.click('nav[aria-label="Primary"] a[href="/services"]');
   await page.waitForFunction(() => location.pathname === '/services');
   await page.waitForSelector('#service-04');
@@ -76,6 +83,8 @@ try {
   await page.goto(`${base}/contact?service=unknown#enquiry`, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.$eval('select[name="projectType"]', select => select.value), '');
   await page.goto(`${base}/portfolio/apprenticelog`, { waitUntil: 'domcontentloaded' });
+  assert.ok(await page.$('#scope-heading'));
+  assert.equal(await page.$$eval('nav[aria-label="Full-size project screenshots"] a', nodes => nodes.length), 3);
   await page.click('a[href="/contact?service=03#enquiry"]');
   await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Web app or internal tool');
   // Fake provider and clipboard; no actual message or OS clipboard writes.

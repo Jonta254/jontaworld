@@ -69,6 +69,7 @@ const portfolio = read('portfolio.html');
 const projectIds = tags(portfolio, 'article').map(tag => attr(tag, 'id')).filter(id => id?.startsWith('project-'));
 const projectJumps = tags(portfolio, 'a').map(tag => attr(tag, 'href')).filter(href => href?.startsWith('#project-'));
 assert.ok(projectIds.length > 0, 'Portfolio should contain project cards');
+assert.ok(tags(portfolio, 'select').some(tag => attr(tag, 'id') === 'project-status'), 'Portfolio must include a project status filter');
 assert.deepEqual([...new Set(projectJumps)].sort(), projectIds.map(id => `#${id}`).sort(), 'Every project must remain linked before JavaScript');
 assert.ok(tags(read('contact.html'), 'section').some(tag => attr(tag, 'id') === 'enquiry'), 'Service enquiry links must have a real target');
 const serviceLinks = tags(read('index.html'), 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
@@ -85,7 +86,13 @@ assert.ok(tags(read('index.html'), 'a').some(tag => attr(tag, 'href') === '#serv
 assert.ok(tags(read('index.html'), 'section').some(tag => attr(tag, 'id') === 'services'), 'Service shortcut needs a real target');
 for (const route of routes.filter(route => route.startsWith('/portfolio/'))) {
   assert.ok(tags(read(fileFor(route)), 'a').some(tag => /^\/contact\?service=\d{2}#enquiry$/.test(attr(tag, 'href') ?? '')), `Case study needs a targeted enquiry link: ${route}`);
+  assert.ok(tags(read(fileFor(route)), 'section').some(tag => attr(tag, 'aria-labelledby') === 'scope-heading'), `Case study needs current scope: ${route}`);
+  const captureLinks = tags(read(fileFor(route)), 'a').map(tag => attr(tag, 'href'));
+  assert.ok(captureLinks.some(href => /^\/showcase\/.*-mobile\.webp$/.test(href ?? '')), `Case study needs a mobile capture link: ${route}`);
 }
+const thumbnails = tags(read('index.html'), 'div').filter(tag => attr(tag, 'data-orbit-thumbnail') !== undefined);
+assert.equal(thumbnails.length, 10, 'Every orbit product needs its real thumbnail');
+assert.ok(readFileSync('public/showcase/orbit-sheet.webp').byteLength < 100_000, 'Orbit contact sheet should stay under 100 KB');
 assert.ok(tags(read('contact.html'), 'nav').some(tag => attr(tag, 'id') === 'contact-options'), 'Email fallback needs a real target');
 const notFound = read('_not-found.html');
 assert.equal(JSON.parse(read('_not-found.meta')).status, 404, 'Missing page must return 404');

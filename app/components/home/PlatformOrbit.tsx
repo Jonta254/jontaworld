@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { RECENT_PLATFORMS } from "@/content/recent-platforms";
+import orbitScreenshots from "@/content/orbit-screenshots.json";
 import styles from "./platform-orbit.module.css";
 
 type Item = { name: string; image?: string; stack: string; href?: string; logo?: string };
@@ -149,12 +150,13 @@ export default function PlatformOrbit() {
       <div className={styles.ring} aria-hidden="true" /><div className={styles.ringInner} aria-hidden="true" />
       {items.map((item, index) => {
         const p = positions[index];
+        const tile = item.image ? orbitScreenshots.indexOf(item.image) : -1;
         return <div key={`${mode}-${item.name}`} className={`${styles.card} ${!item.image ? styles.techCard : ""}`} aria-hidden={!item.href || p.z < 0 ? true : undefined} data-active={index === selected} style={{
           "--x": `${(p.x * 33).toFixed(4)}cqw`, "--y": `${(p.y * 30).toFixed(4)}cqw`, "--scale": (.5 + (p.z + 1) * .25).toFixed(4),
           "--preview-opacity": (.3 + (p.z + 1) * .35).toFixed(4), zIndex: Math.round((p.z + 1) * 100) + 2,
         } as CSSProperties}>
           <div className={styles.cardTitle}><i />{item.name}<span>{String(index + 1).padStart(2, "0")}</span></div>
-          {item.image ? <div className={styles.capture}><Image src={item.image} alt="" fill sizes="(max-width: 480px) 34vw, (max-width: 900px) 180px, 220px" draggable={false} /></div> : <div className={styles.symbol}>{item.logo ? <Image className={styles.techLogo} data-monochrome={item.name === "Rust"} src={item.logo} alt={item.name === "SVG" ? "W3C SVG Logo" : `${item.name === "Cloudflare D1" ? "Cloudflare" : item.name} logo`} width={64} height={64} draggable={false} unoptimized /> : <svg className={styles.storageIcon} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><ellipse cx="24" cy="11" rx="15" ry="6" /><path d="M9 11v26c0 8 30 8 30 0V11M9 24c0 8 30 8 30 0" /></svg>}<span>{item.stack.split(" · ")[0]}</span></div>}
+          {item.image ? <div className={styles.capture}>{tile >= 0 ? <div className={styles.thumbnail} data-orbit-thumbnail={tile} aria-hidden="true" style={{ backgroundPosition: `${(tile % 5) * 25}% ${Math.floor(tile / 5) * 100}%` }} /> : <Image src={item.image} alt="" fill sizes="(max-width: 480px) 34vw, (max-width: 900px) 180px, 220px" draggable={false} />}</div> : <div className={styles.symbol}>{item.logo ? <Image className={styles.techLogo} data-monochrome={item.name === "Rust"} src={item.logo} alt={item.name === "SVG" ? "W3C SVG Logo" : `${item.name === "Cloudflare D1" ? "Cloudflare" : item.name} logo`} width={64} height={64} draggable={false} unoptimized /> : <svg className={styles.storageIcon} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><ellipse cx="24" cy="11" rx="15" ry="6" /><path d="M9 11v26c0 8 30 8 30 0V11M9 24c0 8 30 8 30 0" /></svg>}<span>{item.stack.split(" · ")[0]}</span></div>}
           {item.href && p.z >= 0 && <a className={styles.cardLink} href={item.href} aria-label={`Open ${item.name}`} draggable={false} onFocus={(event) => {
             setPlaying(false);
             // Keep keyboard focus clear of overlapping previews without moving

@@ -111,6 +111,11 @@
 .directoryTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .directoryLabel { color: var(--ink); font-size: var(--text-sm); font-weight: 600; }
 .directoryCount, .directoryEmpty { color: var(--muted); font-size: var(--text-xs); }
+.directoryFilter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+.directoryFilter label { color: var(--ink); font-size: var(--text-sm); }
+.directoryFilter select { max-width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: var(--text-sm); }
+.directoryFilter select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.projectStatus { align-self: flex-start; color: var(--muted); font: var(--text-xs)/1.5 var(--font-mono); }
 .directorySearch { display: flex; gap: var(--space-2); margin-block: var(--space-2); }
 .directorySearch input { min-width: 0; flex: 1; min-height: var(--tap); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--surface); color: var(--ink); font-size: var(--text-sm); }
 .directorySearch button { min-height: var(--tap); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding-inline: var(--space-3); background: var(--surface); cursor: pointer; font-size: var(--text-sm); }

@@ -43,4 +43,7 @@ test('directory search covers name, technology and status without reordering pro
   assert.deepEqual(searchDirectory(entries, 'private React').map(item => item.slug), ['two']);
   assert.deepEqual(searchDirectory(entries, 'offline React'), []);
   assert.deepEqual(searchDirectory(entries, '<unknown>'), []);
+  assert.deepEqual(searchDirectory(entries, '', 'Private demonstration').map(item => item.slug), ['two']);
+  assert.deepEqual(searchDirectory(entries, 'offline', 'Private demonstration'), []);
+  assert.deepEqual(searchDirectory(entries, 'learning', 'Case study').map(item => item.slug), ['one', 'three']);
 });
