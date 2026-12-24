@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SERVICES } from "@/content/services";
+import { serviceEnquiryHref } from "@/content/enquiry";
 import styles from "./services.module.css";
 
 export default function Services() {
@@ -10,7 +11,7 @@ export default function Services() {
           <li key={service.num} className={styles.row} data-service={service.num}>
             <div className={styles.heading}>
               <span className={styles.num} aria-hidden="true">{service.num}</span>
-              <div><h3>{service.title}</h3><p>{service.description}</p></div>
+              <div><h3>{service.title}</h3><p>{service.description}</p><Link className={styles.serviceEnquiry} href={serviceEnquiryHref(service.num)} prefetch={false}>Discuss this service<span className="sr-only">: {service.title}</span></Link></div>
             </div>
             <div className={styles.includes}>
               <p>Can include</p>
@@ -19,6 +20,7 @@ export default function Services() {
           </li>
         ))}
       </ol>
+      <Link className={styles.serviceEnquiry} href="/services">Explore the full service guide</Link>
       <section className={styles.process} aria-labelledby="process-title">
         <div><p className={styles.processLabel}>How a project moves</p><h3 id="process-title">A clear path from problem to launch.</h3></div>
         <ol>

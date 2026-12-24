@@ -20,7 +20,7 @@ export default function ContactPage() {
 
         <ContactForm />
 
-        <nav className={styles.actions} aria-label="Contact options">
+        <nav id="contact-options" className={styles.actions} aria-label="Contact options">
           <a className={styles.primary} href={gmailUrl} target="_blank" rel="noopener noreferrer"><Mail aria-hidden="true" /><span><strong>Open Gmail</strong><small>Start a ready email</small></span></a>
           <a href={"mailto:" + SITE.email}><Send aria-hidden="true" /><span><strong>Use email app</strong><small>Open your default app</small></span></a>
           <a href={SOCIAL[0].href} target="_blank" rel="noopener noreferrer"><Code2 aria-hidden="true" /><span><strong>View GitHub</strong><small>Code and repositories</small></span></a>

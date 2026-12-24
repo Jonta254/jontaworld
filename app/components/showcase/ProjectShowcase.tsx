@@ -6,6 +6,7 @@ import { BrowserFrame, PhoneFrame } from "./BrowserFrame";
 import styles from "./showcase.module.css";
 import RecentPlatforms from "../home/RecentPlatforms";
 import { RECENT_PLATFORMS } from "@/content/recent-platforms";
+import ProjectDirectory from "./ProjectDirectory";
 
 const SELECTED_ORDER = ["digilearn", "worklane", "apprenticelog", "passagewell", "electracore", "school-results", "innera"];
 
@@ -47,10 +48,11 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
     <article id={`project-${project.slug}`} tabIndex={-1} className={`${styles.card} ${styles.flagship}`} data-project={project.slug}>
       <div className={styles.body}>
         <Heading className={styles.name}>
-          <Link href={href} className={styles.nameLink}>
+          <Link prefetch={false} href={href} className={styles.nameLink}>
             {project.name}
           </Link>
         </Heading>
+        <p className={styles.projectStatus}>Case study · Public product</p>
         <p className={styles.outcome}>{project.outcome}</p>
         <ul className={styles.stack}>
           {project.stack.map((s) => (
@@ -58,7 +60,7 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
           ))}
         </ul>
         <div className={styles.actions}>
-          <Link href={href} className={styles.readCta}>
+          <Link prefetch={false} href={href} className={styles.readCta}>
             {project.study ? "Read the case study" : "Explore the product"}
             <span className="sr-only">: {project.name}</span>
             <span className={styles.arrow} aria-hidden="true">→</span>
@@ -94,10 +96,11 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
       </div>
       <div className={styles.body}>
         <Heading className={styles.name}>
-          <Link href={href} className={styles.nameLink}>
+          <Link prefetch={false} href={href} className={styles.nameLink}>
             {project.name}
           </Link>
         </Heading>
+        <p className={styles.projectStatus}>Case study · Public product</p>
         <p className={styles.outcome}>{project.outcome}</p>
         <ul className={styles.stack} aria-label="Technology">
           {project.stack.slice(0, 3).map((item) => (
@@ -105,7 +108,7 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
           ))}
         </ul>
         <div className={styles.actions}>
-          <Link href={href} className={styles.readCtaSmall}>
+          <Link prefetch={false} href={href} className={styles.readCtaSmall}>
             Read the case study
             <span className="sr-only">: {project.name}</span>
             <span className={styles.arrow} aria-hidden="true">→</span>
@@ -132,7 +135,7 @@ export function SelectedWorkCards({ heading = "h3" }: { heading?: HeadingLevel }
   return SELECTED_ORDER.map((slug, index) => {
     const project = FLAGSHIPS.find((item) => item.slug === slug);
     return project
-      ? <FlagshipCard key={slug} project={project} priority={index === 0} heading={heading} />
+      ? <FlagshipCard key={slug} project={project} priority={index === 0 && heading === "h2"} heading={heading} />
       : <RecentPlatforms key={slug} slugs={[slug]} heading={heading} />;
   });
 }
@@ -140,19 +143,19 @@ export function SelectedWorkCards({ heading = "h3" }: { heading?: HeadingLevel }
 export function ProjectShowcase() {
   const catalog = [...FLAGSHIPS, ...RECENT_PLATFORMS, ...SUPPORTING];
   const order = [...SELECTED_ORDER, ...SUPPORTING.map((project) => project.slug)];
+  const entries = order.flatMap(slug => {
+    const project = catalog.find(item => item.slug === slug);
+    if (!project) return [];
+    return [{ slug, name: project.name,
+      status: "status" in project ? project.status : "Case study",
+      keywords: "description" in project
+        ? `${project.category} ${project.description} ${project.stack}`
+        : `${project.outcome} ${project.stack.join(" ")}`,
+    }];
+  });
   return (
     <>
-      <nav className={styles.projectIndex} aria-label="Jump to a project">
-        <p className={styles.indexLabel}>Jump to a project <span aria-hidden="true">↓</span></p>
-        <ul className={styles.indexList}>
-          {order.map((slug) => {
-            const project = catalog.find((item) => item.slug === slug);
-            return project ? (
-              <li key={slug}><a className={styles.indexLink} href={`#project-${slug}`}>{project.name}</a></li>
-            ) : null;
-          })}
-        </ul>
-      </nav>
+      <ProjectDirectory entries={entries} />
       <div className={styles.flagshipStack}>
         <SelectedWorkCards heading="h2" />
       </div>

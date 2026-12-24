@@ -24,6 +24,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Show advisory details instead of only npm ci's summary. Stop the release
+      # for high/critical findings; moderate/low findings remain visible for review.
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Type check
         run: npx tsc --noEmit
 
@@ -33,10 +41,19 @@ jobs:
       - name: Contact confirmation regression
         run: npm run test:contact
 
+      - name: Visitor journey regression
+        run: npm run test:journey
+
       - name: Build
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Verify generated routes and search metadata
+        run: npm run test:build
+
+      - name: Verify visitor journey in Chrome
+        run: npm run test:journey:browser
 
       - name: Check bundle size
         run: |
@@ -91,6 +108,51 @@ jobs:
       - name: Run Lighthouse CI
         uses: treosh/lighthouse-ci-action@12.6.2
         with:
-          uploadArtifacts: true
-          temporaryPublicStorage: true
+          # Keep full audit reports on the ephemeral runner; CI logs report failures.
+          uploadArtifacts: false
+          temporaryPublicStorage: false
           configPath: .lighthouserc.json
+
+      - name: Explain failed Lighthouse audits
+        if: failure()
+        run: |
+          node --input-type=module <<'JS'
+          import { existsSync, readdirSync, readFileSync } from 'node:fs';
+          const directory = '.lighthouseci';
+          if (!existsSync(directory)) process.exit(0);
+          for (const file of readdirSync(directory).filter(name => /^lhr-.*\.json$/.test(name))) {
+            const report = JSON.parse(readFileSync(`${directory}/${file}`, 'utf8'));
+            const { accessibility, performance } = report.categories ?? {};
+            if (accessibility?.score === 1 && performance?.score >= .95) continue;
+            console.log(report.finalDisplayedUrl ?? report.finalUrl);
+            if (performance?.score < .95) {
+              console.log(`Performance score: ${performance.score}`);
+              // Keep diagnostic output focused on timing and selectors, not full reports.
+              for (const id of ['largest-contentful-paint-element', 'lcp-discovery-insight', 'lcp-phases-insight']) {
+                const audit = report.audits[id];
+                if (!audit) continue;
+                console.log(id, audit.displayValue ?? '');
+                const visit = (entry) => {
+                  if (!entry || typeof entry !== 'object') return;
+                  if (entry.node?.selector) console.log('LCP selector:', entry.node.selector);
+                  if (typeof entry.phase === 'string' && typeof entry.duration === 'number') console.log(entry.phase, entry.duration);
+                  for (const item of entry.items ?? []) visit(item);
+                };
+                visit(audit.details);
+              }
+              for (const { id, weight } of performance.auditRefs ?? []) {
+                const audit = report.audits[id];
+                if (weight && audit?.score !== null && audit?.score < 1) console.log(`${id}: ${audit.displayValue ?? audit.numericValue} (score ${audit.score})`);
+              }
+            }
+            if (accessibility?.score === 1) continue;
+            for (const { id, weight } of accessibility?.auditRefs ?? []) {
+              const audit = report.audits[id];
+              if (!weight || audit?.score === null || audit?.score === 1) continue;
+              console.log(`${id}: ${audit.title} (${audit.score})`);
+              for (const item of audit.details?.items ?? []) {
+                console.log(item.node?.selector ?? '', item.node?.snippet ?? '', item.node?.explanation ?? '');
+              }
+            }
+          }
+          JS

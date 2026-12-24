@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import styles from "./contact.module.css";
-import { providerAccepted } from "./submission";
+import { enquiryDraft, providerAccepted } from "./submission";
+import { ENQUIRY_SERVICES, enquiryTopic } from "@/content/enquiry";
 
 type FormState = "idle" | "sending" | "sent" | "error";
 
@@ -13,6 +14,30 @@ export default function ContactForm() {
   const [state, setState] = useState<FormState>("idle");
   const [statusMessage, setStatusMessage] = useState("");
   const [messageLength, setMessageLength] = useState(0);
+  const [copyStatus, setCopyStatus] = useState("");
+
+  useEffect(() => {
+    const select = formRef.current?.elements.namedItem("projectType");
+    // Only accept one of our public service IDs. Never overwrite a visitor's choice.
+    if (select instanceof HTMLSelectElement && !select.value) select.value = enquiryTopic(window.location.search);
+  }, []);
+
+  async function copyDraft() {
+    if (!formRef.current || sendingRef.current) return;
+    const data = new FormData(formRef.current);
+    const draft = enquiryDraft({
+      name: String(data.get("name") ?? ""),
+      email: String(data.get("email") ?? ""),
+      projectType: String(data.get("projectType") ?? ""),
+      message: String(data.get("message") ?? ""),
+    });
+    try {
+      await navigator.clipboard.writeText(draft);
+      setCopyStatus("Draft copied. Paste it into your email app to send it yourself.");
+    } catch {
+      setCopyStatus("Clipboard access is unavailable. You can still select and copy your text manually.");
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,6 +65,7 @@ export default function ContactForm() {
     sendingRef.current = true;
     setState("sending");
     setStatusMessage("");
+    setCopyStatus("");
 
     try {
       const response = await fetch("https://formsubmit.co/ajax/jontaworld@gmail.com", {
@@ -78,14 +104,16 @@ export default function ContactForm() {
   }
 
   return (
-    <section className={styles.formSection} aria-labelledby="message-title">
+    <section id="enquiry" className={styles.formSection} aria-labelledby="message-title">
       <div className={styles.formIntro}>
         <p className={styles.label}>Send a message</p>
         <h2 id="message-title">Write to me here.</h2>
         <p>Send a project enquiry by email. Name, email and message are required.</p>
       </div>
 
-      <form ref={formRef} className={styles.form} onSubmit={submit} aria-busy={state === "sending"} onInput={(event) => {
+      {/* A native submission before hydration must never put the enquiry in a GET URL. */}
+      <noscript><p className={styles.formNote}>The enquiry form requires JavaScript. Please use the direct email options below instead.</p></noscript>
+      <form ref={formRef} method="post" className={styles.form} onSubmit={submit} aria-busy={state === "sending"} onInput={(event) => {
         const field = event.target;
         if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
           field.setCustomValidity("");
@@ -94,11 +122,11 @@ export default function ContactForm() {
       }}>
         <div className={styles.formRow}>
           <label>
-            <span>Name</span>
+            <span>Name (required)</span>
             <input name="name" type="text" autoComplete="name" minLength={2} maxLength={80} disabled={state === "sending"} required />
           </label>
           <label>
-            <span>Email</span>
+            <span>Email (required)</span>
             <input name="email" type="email" autoComplete="email" maxLength={254} disabled={state === "sending"} required />
           </label>
         </div>
@@ -107,19 +135,15 @@ export default function ContactForm() {
           <span>What can I help with? (optional)</span>
           <select name="projectType" defaultValue="" disabled={state === "sending"}>
             <option value="">Choose one if useful</option>
-            <option>Website</option>
-            <option>Web app or internal tool</option>
-            <option>Online store</option>
-            <option>Landing page</option>
-            <option>Logo or visual identity</option>
-            <option>Website improvement</option>
+            <option>Website (not sure which type)</option>
+            {ENQUIRY_SERVICES.map(service => <option key={service.id}>{service.label}</option>)}
             <option>Role or collaboration</option>
             <option>Something else</option>
           </select>
         </label>
 
         <label>
-          <span>Message</span>
+          <span>Message (required)</span>
           <textarea
             name="message"
             rows={7}
@@ -158,6 +182,14 @@ export default function ContactForm() {
         >
           {statusMessage}
         </p>
+        {state === "error" && (
+          <div className={styles.recovery}>
+            <button type="button" onClick={copyDraft}>Copy enquiry draft</button>
+            <a href="#contact-options">Open email options</a>
+            <p>Copying includes your name, email and message in your device clipboard. It does not send anything.</p>
+            <p role="status">{copyStatus}</p>
+          </div>
+        )}
       </form>
     </section>
   );

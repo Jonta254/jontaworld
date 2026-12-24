@@ -79,7 +79,7 @@
   background: #191c17;
   box-shadow: 0 12px 25px #0008;
   transform: translate(-50%, -50%) translate3d(var(--x), var(--y), 0) scale(var(--scale));
-  transition: transform .28s ease-out, opacity .28s;
+  transition: transform .28s ease-out;
   pointer-events: none;
 }
 
@@ -97,15 +97,20 @@
   align-items: center;
   gap: 6px;
   padding: 8px;
-  color: #d9dacb;
+  /* Keep the label on an opaque surface at every orbit depth. Only the
+     decorative screenshot fades; text contrast must not depend on rotation. */
+  background: #191c17;
+  color: #e9e9df;
   font: 8px/1 var(--font-mono);
 }
 
 .cardTitle i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
-.cardTitle span { margin-left: auto; color: #969b8e; }
+.cardTitle span { margin-left: auto; color: #b9bdb1; }
 
 .capture { position: relative; aspect-ratio: 1.6; }
-.capture img { object-fit: cover; object-position: top; }
+.thumbnail { position: absolute; inset: 0; background-image: url('/showcase/orbit-sheet.webp'); background-size: 500% 200%; background-repeat: no-repeat; opacity: var(--preview-opacity, 1); transition: opacity .28s; }
+.capture img { object-fit: cover; object-position: top; opacity: var(--preview-opacity, 1); transition: opacity .28s; }
+.stage[data-dragging="true"] :is(.capture img, .thumbnail) { transition: none; }
 
 .techCard {
   width: 32%;
@@ -253,11 +258,16 @@
 .modes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 900px) {
-  .orbit { width: 100%; max-width: 600px; justify-self: center; margin-top: 28px; }
+  .orbit { width: 100%; max-width: 600px; margin-inline: auto; margin-top: 28px; }
 }
 
 @media (max-width: 480px) {
   .stage { height: 77cqw; margin-bottom: 32px; }
+  .thumbnail { background-image: url('/showcase/orbit-sheet-mobile.webp'); }
+  /* Smaller paint bounds on touch displays while keeping the orbit and depth. */
+  .sphere { box-shadow: inset -8px -6px 20px #0008, 0 6px 18px #0004; }
+  .card { box-shadow: 0 5px 10px #0008; }
+  .card[data-active="true"] { box-shadow: 0 6px 14px #0009, 0 0 0 1px #e39a6212; }
   .card,
   .techCard { width: 34%; }
   .cardTitle { padding: 6px; font-size: 6px; }
@@ -282,6 +292,19 @@
   .storageIcon { width: 42px; height: 42px; }
 }
 
+/* A vertical touch gesture should scroll the page, not trap the visitor in
+   the explorer. Horizontal dragging and explicit controls still rotate it. */
+@media (pointer: coarse) {
+  .stage, .cardLink, .techCard { touch-action: pan-y pinch-zoom; }
+}
+
+@media (max-width: 360px) {
+  .details { flex-wrap: wrap; }
+  .controls { margin-left: 0; }
+  .modes { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .cardTitle { min-width: 0; overflow-wrap: anywhere; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
+  .card, .capture img, .thumbnail { transition: none; }
 }

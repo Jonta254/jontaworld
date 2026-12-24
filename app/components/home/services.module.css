@@ -20,6 +20,8 @@
 .num { padding-top: .5em; color: var(--accent); font: var(--text-xs)/1 var(--font-mono); letter-spacing: var(--tracking-wide); }
 .heading h3 { color: var(--ink); font-family: var(--font-serif); font-size: var(--text-h3); line-height: var(--leading-snug); }
 .heading p { max-width: 42ch; margin-top: var(--space-2); color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-base); }
+.serviceEnquiry { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--space-2); color: var(--ink); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: .25em; }
+.serviceEnquiry:hover { color: var(--accent); }
 .includes { min-width: 0; }
 .includes > p { margin-bottom: var(--space-3); color: var(--faint); font: var(--text-xs)/1.4 var(--font-mono); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .includes ul { display: flex; flex-wrap: wrap; gap: var(--space-2); }

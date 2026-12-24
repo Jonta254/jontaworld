@@ -84,7 +84,14 @@ npm run typecheck
 npm run test:contact
 npm run check:links
 npm run build
+npm run test:build
 ```
+
+`test:build` inspects the completed Next.js production output without any external network requests. It checks sitemap coverage, per-route canonical URLs, titles, descriptions, headings, internal links, image alt attributes, RSS discovery, manifest icons, the contact form's native submission method and the generated 404. It runs after the build in CI and does not submit enquiries or change live settings.
+
+`check:links` distinguishes confirmed missing destinations (HTTP 404/410) from unverified requests (for example DNS, access restrictions or timeouts). Both fail the release gate, but unverified destinations should be rechecked from a network with internet access rather than treated as dead links.
+
+CI also prints npm advisory details for the full dependency tree and production-only dependencies. High and critical advisories fail the build; lower-severity findings remain visible for review. Review suggested upgrades rather than running `npm audit fix --force` automatically.
 
 For local browser regression checks on Windows with Chrome installed, start the production preview with `npm run start -- --port 3087`, then run `npm run test:browser`. FormSubmit requests are intercepted; these checks never send real enquiries. `BASE_URL=http://localhost:3087` and `AUDIT_OUT=.audit/after` can be set before `npm run audit:responsive` to check the local sitemap at six viewport widths.
 

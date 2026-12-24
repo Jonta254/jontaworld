@@ -67,9 +67,9 @@
   content-visibility: auto;
   contain-intrinsic-block-size: auto var(--section-height);
 }
-.deferredWork { --section-height: 4850px; scroll-margin-top: 80px; }
+.deferredWork { --section-height: 4850px; scroll-margin-top: calc(var(--tap) * 2 + var(--space-4)); }
 .deferredPrinciples { --section-height: 1050px; }
-.deferredServices { --section-height: 3900px; }
+.deferredServices { --section-height: 3900px; scroll-margin-top: calc(var(--tap) * 2 + var(--space-4)); }
 
 @media (max-width: 350px) {
   .deferredWork { --section-height: 4950px; }

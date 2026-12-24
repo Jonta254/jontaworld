@@ -5,6 +5,7 @@ import { BrowserFrame, PhoneFrame } from "../../components/showcase/BrowserFrame
 import { PROJECTS } from "@/content/projects";
 import { SITE } from "@/content/site";
 import { routeAlternates } from "@/content/metadata";
+import { caseStudyEnquiryHref } from "@/content/enquiry";
 import styles from "./study.module.css";
 
 export function generateStaticParams() {
@@ -118,7 +119,17 @@ export default async function ProjectPage({
           />
           <PhoneFrame src={project.shot.mobile} sizes="132px" />
         </div>
+        <nav className={styles.captureLinks} aria-label="Full-size project screenshots">
+          <a href={project.shot.desktop} target="_blank" rel="noopener noreferrer">Desktop capture <span aria-hidden="true">↗</span></a>
+          <a href={project.shot.mobile} target="_blank" rel="noopener noreferrer">Mobile capture <span aria-hidden="true">↗</span></a>
+          <a href={project.shot.feature} target="_blank" rel="noopener noreferrer">Feature capture <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
+
+      <section className={styles.scope} aria-labelledby="scope-heading">
+        <h2 id="scope-heading">Current product scope</h2>
+        <p>{project.summary}</p>
+      </section>
 
       <dl className={styles.facts}>
           {s && (
@@ -291,6 +302,14 @@ export default async function ProjectPage({
           </section>
         </div>
       )}
+
+      <section className={styles.enquiry} aria-labelledby="case-enquiry-title">
+        <div>
+          <h2 id="case-enquiry-title">Have a similar project in mind?</h2>
+          <p>Tell me what you need to build or improve. We can work out the right scope for your own project.</p>
+        </div>
+        <Link href={caseStudyEnquiryHref(project.slug)} prefetch={false} className={styles.enquiryLink}>Discuss a similar project <span aria-hidden="true">→</span></Link>
+      </section>
 
       {/*  More work  */}
       <nav className={styles.more} aria-label="More work">

@@ -27,6 +27,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+main { min-width: 0; }
+/* Long titles, URLs and unbroken terms must reflow rather than force the
+   entire document sideways at narrow or zoomed viewports. */
+:where(main h1, main h2, main h3, main p, main a, main dd, main li) { overflow-wrap: anywhere; }
+
 h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
 
 /* Wrapped in :where() so the reset carries zero specificity. Written as

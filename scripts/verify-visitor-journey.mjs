@@ -1,0 +1,122 @@
+/** Exercise the built preview, using no external services or real enquiries. */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
+import puppeteer from 'puppeteer-core';
+
+const browserPath = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(path => path && existsSync(path));
+assert.ok(browserPath, 'Set CHROME_PATH to an installed Chrome or Chromium');
+const base = 'http://127.0.0.1:3087';
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3087'], { stdio: 'inherit' });
+let browser;
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    if (server.exitCode !== null) throw new Error(`Preview exited: ${server.exitCode}`);
+    try { ready = (await fetch(base, { signal: AbortSignal.timeout(1000) })).ok; } catch { /* Wait for Next. */ }
+    if (ready) break;
+    await delay(500);
+  }
+  assert.ok(ready, 'Local preview did not start');
+  browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844 });
+  await page.setRequestInterception(true);
+  page.on('request', request => {
+    // Do not send enquiry information or analytics to any third party.
+    if (new URL(request.url()).origin === base) void request.continue();
+    else void request.abort();
+  });
+  await page.goto(`${base}/portfolio`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#project-search:not(:disabled)');
+  const count = () => page.$$eval('#project-directory-results li', nodes => nodes.length);
+  const total = await count();
+  assert.ok(total >= 10);
+  await page.select('#project-status', 'Private demonstration');
+  await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 1);
+  assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-innera');
+  await page.select('#project-status', '');
+  await page.waitForFunction(expected => document.querySelectorAll('#project-directory-results li').length === expected, {}, total);
+  await page.type('#project-search', 'ApprenticeLog');
+  await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 1);
+  assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-apprenticelog');
+  await page.click('#project-directory-results a');
+  await page.waitForFunction(() => location.hash === '#project-apprenticelog');
+  // An upward scroll restores the sticky navigation; center the control so
+  // a real pointer click cannot land on the newly visible header instead.
+  await page.$eval('button[aria-label="Clear project search"]', button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => {
+    const button = document.querySelector('button[aria-label="Clear project search"]');
+    if (!button) return false;
+    const rect = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+  });
+  await page.click('button[aria-label="Clear project search"]');
+  await page.waitForFunction(expected => document.querySelectorAll('#project-directory-results li').length === expected, {}, total);
+  await page.type('#project-search', 'no-such-project-12345');
+  await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 0);
+  assert.equal(await page.$$eval('article[data-project]', nodes => nodes.length), total, 'Search must never hide the full portfolio');
+
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelectorAll('[data-orbit-thumbnail]').length === 10);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-orbit-thumbnail]').length), 10);
+  const screenshots = await page.evaluate(() => Array.from(document.querySelectorAll('article[data-project] img'), image => ({ lazy: image.loading === 'lazy', optimized: image.srcset.includes('/_next/image'), sized: image.hasAttribute('width') && image.hasAttribute('height') })));
+  assert.ok(screenshots.length >= 10, 'Keep all real portfolio previews');
+  assert.ok(screenshots.every(image => image.lazy && image.optimized && image.sized), 'Homepage screenshot previews must stay responsive, optimized and lazy');
+  assert.ok(await page.$eval('[data-orbit-thumbnail]', node => getComputedStyle(node).backgroundImage.includes('orbit-sheet-mobile.webp')));
+  await page.click('nav[aria-label="Primary"] a[href="/services"]');
+  await page.waitForFunction(() => location.pathname === '/services');
+  await page.waitForSelector('#service-04');
+  await page.click('a[href="#service-04"]');
+  await page.waitForFunction(() => location.hash === '#service-04');
+  for (const width of [320, 390, 720, 820]) {
+    await page.setViewport({ width, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Service guide overflows at ${width}px`);
+  }
+  await page.setViewport({ width: 390, height: 844 });
+  await page.click('#service-04 a[href="/contact?service=04#enquiry"]');
+  await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Online store');
+  console.log('PASS service guide navigation, mobile widths, in-page jump and store enquiry');
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+  const referral = await page.$eval('a[href="/contact?service=02#enquiry"]', link => link.href);
+  await page.goto(referral, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Business website');
+  await page.select('select[name="projectType"]', 'Online store');
+  assert.equal(await page.$eval('select[name="projectType"]', select => select.value), 'Online store');
+  await page.goto(`${base}/contact?service=unknown#enquiry`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await page.$eval('select[name="projectType"]', select => select.value), '');
+  await page.goto(`${base}/portfolio/apprenticelog`, { waitUntil: 'domcontentloaded' });
+  assert.ok(await page.$('#scope-heading'));
+  assert.equal(await page.$$eval('nav[aria-label="Full-size project screenshots"] a', nodes => nodes.length), 3);
+  await page.click('a[href="/contact?service=03#enquiry"]');
+  await page.waitForFunction(() => document.querySelector('select[name="projectType"]')?.value === 'Web app or internal tool');
+  // Fake provider and clipboard; no actual message or OS clipboard writes.
+  await page.evaluate(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = (input, options) => String(input).startsWith('https://formsubmit.co/')
+      ? Promise.resolve(new Response(JSON.stringify({ success: window.__mockSuccess === true }), { status: 200 }))
+      : original(input, options);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.__copiedDraft = text; } } });
+  });
+  await page.type('input[name="name"]', 'Test Visitor');
+  await page.type('input[name="email"]', 'test@example.invalid');
+  const message = 'This is a simulated enquiry for a browser test.';
+  await page.type('textarea[name="message"]', message);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-state="error"]');
+  assert.equal(await page.$eval('textarea[name="message"]', field => field.value), message);
+  await page.click('button[type="button"]:has(+ a[href="#contact-options"])');
+  await page.waitForFunction(() => typeof window.__copiedDraft === 'string');
+  assert.ok((await page.evaluate(() => window.__copiedDraft)).includes(message));
+  await page.evaluate(() => { window.__mockSuccess = true; });
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('[data-state="sent"]');
+  assert.equal(await page.$eval('textarea[name="message"]', field => field.value), '');
+  assert.equal(await page.$('a[href="#contact-options"]'), null);
+  console.log('PASS case study enquiry, simulated provider failure, copy recovery, and confirmation reset');
+  console.log('PASS mobile directory search, clear, project jump and editable service referral');
+} finally {
+  await browser?.close();
+  server.kill();
+}

@@ -130,7 +130,7 @@ export default function HomePage() {
           <SupportingGrid projects={SUPPORTING} />
         </div>
 
-        <Link href="/portfolio" className={styles.more}>
+        <Link prefetch={false} href="/portfolio" className={styles.more}>
           All work
           <span className={styles.arrow} aria-hidden="true">→</span>
         </Link>
@@ -153,6 +153,7 @@ export default function HomePage() {
       </Section>
 
       <Section
+        id="services"
         className={styles.deferredServices}
         eyebrow="Services"
         title="What I can build for you."

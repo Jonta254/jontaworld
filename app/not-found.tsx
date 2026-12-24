@@ -1,11 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { SITE } from "@/content/site";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = {
   title: "Not found",
   description: "This page doesn't exist.",
   robots: { index: false, follow: false },
+  // Error pages must not inherit the homepage's canonical URL.
+  alternates: { canonical: null, types: { "application/rss+xml": `${SITE.url}/feed.xml` } },
 };
 
 export default function NotFound() {

@@ -41,24 +41,32 @@ async function check(url) {
         headers: { range: "bytes=0-0", "user-agent": "raw-signal-linkcheck" },
       });
     }
-    return { url, status: res.status, ok: res.ok || res.status === 206 };
+    return { url, status: res.status, ok: res.ok, reason: res.ok ? undefined : `HTTP ${res.status}` };
   } catch (err) {
-    return { url, status: 0, ok: false, error: err.name === "AbortError" ? "timeout" : err.message };
+    // A DNS, timeout, or TLS failure is not proof that the destination is dead.
+    // Still fail the check, but keep the diagnostic useful for restricted runners.
+    const reason = err.name === "AbortError" ? "timeout" : [err.message, err.cause?.code].filter(Boolean).join(": ");
+    return { url, status: 0, ok: false, reason };
   } finally {
     clearTimeout(t);
   }
 }
 
 const results = await Promise.all([...urls].sort().map(check));
-let failed = 0;
+let dead = 0;
+let unverified = 0;
 for (const r of results) {
-  const tag = r.ok ? "ok " : "DEAD";
-  if (!r.ok) failed++;
-  console.log(`${tag} ${String(r.status).padStart(3)}  ${r.url}${r.error ? `  (${r.error})` : ""}`);
+  const missing = r.status === 404 || r.status === 410;
+  const tag = r.ok ? "OK" : missing ? "DEAD" : "UNVERIFIED";
+  if (!r.ok) {
+    if (missing) dead++;
+    else unverified++;
+  }
+  console.log(`${tag.padEnd(10)} ${String(r.status || "—").padStart(3)}  ${r.url}${r.reason ? `  (${r.reason})` : ""}`);
 }
 
-console.log(`\n${results.length} links checked, ${failed} dead.`);
-if (failed > 0) {
-  console.error("Link check failed: the evidence base has a dead link.");
+console.log(`\n${results.length} links checked: ${results.length - dead - unverified} reachable, ${dead} confirmed missing, ${unverified} unverified.`);
+if (dead + unverified > 0) {
+  console.error("Link check failed: resolve missing destinations or verify incomplete network checks before release.");
   process.exit(1);
 }
