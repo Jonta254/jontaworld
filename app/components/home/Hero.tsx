@@ -6,9 +6,9 @@ import styles from "./hero.module.css";
 export default function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      {/* Discover the shared screenshot sheet alongside the first HTML, not after CSS. */}
-      <link rel="preload" as="image" href="/showcase/orbit-sheet-mobile.webp" media="(max-width: 480px)" type="image/webp" fetchPriority="high" />
-      <link rel="preload" as="image" href="/showcase/orbit-sheet.webp" media="(width > 480px)" type="image/webp" fetchPriority="high" />
+      {/* The desktop visual shares the first viewport. On phones the intro text
+          is the LCP, so allow CSS to discover the compact image at normal priority. */}
+      <link rel="preload" as="image" href="/showcase/orbit-sheet.webp" media="(min-width: 901px)" type="image/webp" fetchPriority="high" />
       <div className={styles.intro}>
         <p className={styles.kicker}><span aria-hidden="true" />{SITE.availability}</p>
         <h1 id="hero-title" className={styles.headline}>Digital products,<br /><span className={styles.emphasis}>built to work.</span></h1>

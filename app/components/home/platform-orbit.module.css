@@ -258,7 +258,7 @@
 .modes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 900px) {
-  .orbit { width: 100%; max-width: 600px; justify-self: center; margin-top: 28px; }
+  .orbit { width: 100%; max-width: 600px; margin-inline: auto; margin-top: 28px; }
 }
 
 @media (max-width: 480px) {
