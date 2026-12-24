@@ -59,7 +59,10 @@ try {
   assert.equal(await page.$$eval('article[data-project]', nodes => nodes.length), total, 'Search must never hide the full portfolio');
 
   await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.$$eval('[data-orbit-thumbnail]', nodes => nodes.length), 10);
+  assert.equal(await page.$eval('[data-orbit-thumbnail]', nodes => nodes.length), 10);
+  const screenshots = await page.$eval('article[data-project] img', images => images.map(image => ({ lazy: image.loading === 'lazy', optimized: image.srcset.includes('/_next/image'), sized: image.hasAttribute('width') && image.hasAttribute('height') })));
+  assert.ok(screenshots.length >= 10, 'Keep all real portfolio previews');
+  assert.ok(screenshots.every(image => image.lazy && image.optimized && image.sized), 'Homepage screenshot previews must stay responsive, optimized and lazy');
   assert.ok(await page.$eval('[data-orbit-thumbnail]', node => getComputedStyle(node).backgroundImage.includes('orbit-sheet-mobile.webp')));
   await page.click('nav[aria-label="Primary"] a[href="/services"]');
   await page.waitForFunction(() => location.pathname === '/services');
