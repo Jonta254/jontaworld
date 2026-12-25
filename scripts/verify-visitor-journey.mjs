@@ -38,7 +38,7 @@ try {
   assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-innera');
   await page.select('#project-status', '');
   await page.waitForFunction(expected => document.querySelectorAll('#project-directory-results li').length === expected, {}, total);
-  await page.type('#project-search', 'ApprenticeLog');
+  await page.type('#project-search', 'Apprentice Log');
   await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 1);
   assert.equal(await page.$eval('#project-directory-results a', link => link.getAttribute('href')), '#project-apprenticelog');
   await page.click('#project-directory-results a');
@@ -54,6 +54,7 @@ try {
   });
   await page.click('button[aria-label="Clear project search"]');
   await page.waitForFunction(expected => document.querySelectorAll('#project-directory-results li').length === expected, {}, total);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'project-search', 'Clear returns keyboard focus to search');
   await page.type('#project-search', 'no-such-project-12345');
   await page.waitForFunction(() => document.querySelectorAll('#project-directory-results li').length === 0);
   assert.equal(await page.$$eval('article[data-project]', nodes => nodes.length), total, 'Search must never hide the full portfolio');
@@ -116,6 +117,13 @@ try {
   assert.equal(await page.$('a[href="#contact-options"]'), null);
   console.log('PASS case study enquiry, simulated provider failure, copy recovery, and confirmation reset');
   console.log('PASS mobile directory search, clear, project jump and editable service referral');
+  const noScript = await browser.newPage();
+  await noScript.setJavaScriptEnabled(false);
+  await noScript.goto(`${base}/contact`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await noScript.$eval('button[type="submit"]', button => button.disabled), true, 'Native contact submission must stay disabled without hydration');
+  assert.ok(await noScript.$('a[href^="mailto:"]'), 'Direct email must remain available without JavaScript');
+  await noScript.close();
+  console.log('PASS no-JavaScript contact fallback');
 } finally {
   await browser?.close();
   server.kill();
