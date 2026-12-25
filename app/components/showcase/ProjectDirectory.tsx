@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { searchDirectory, type DirectoryEntry } from "@/content/project-directory";
 import styles from "./showcase.module.css";
 
@@ -11,6 +11,7 @@ const serverHydrated = () => false;
 /** Only this directory is interactive. All project cards and links stay in the HTML. */
 export default function ProjectDirectory({ entries }: { entries: DirectoryEntry[] }) {
   const ready = useSyncExternalStore(subscribe, hydrated, serverHydrated);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const statuses = [...new Set(entries.map(entry => entry.status))];
@@ -25,9 +26,9 @@ export default function ProjectDirectory({ entries }: { entries: DirectoryEntry[
         </span>
       </div>
       <div className={styles.directorySearch}>
-        <input id="project-search" type="search" value={query} onChange={event => setQuery(event.target.value)}
+        <input id="project-search" ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)}
           disabled={!ready} placeholder="Try Next.js, learning or offline" autoComplete="off" aria-controls="project-directory-results" />
-        <button type="button" onClick={() => { setQuery(""); setStatus(""); }} disabled={!ready || (!query && !status)} aria-label="Clear project search">Clear</button>
+        <button type="button" onClick={() => { setQuery(""); setStatus(""); searchRef.current?.focus(); }} disabled={!ready || (!query && !status)} aria-label="Clear project search">Clear</button>
       </div>
       <div className={styles.directoryFilter}>
         <label htmlFor="project-status">Project status</label>

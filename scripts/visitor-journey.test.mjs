@@ -47,3 +47,15 @@ test('directory search covers name, technology and status without reordering pro
   assert.deepEqual(searchDirectory(entries, 'offline', 'Private demonstration'), []);
   assert.deepEqual(searchDirectory(entries, 'learning', 'Case study').map(item => item.slug), ['one', 'three']);
 });
+
+test('directory search accepts common technology separators and accented text', () => {
+  const entries = [
+    { slug: 'one', name: 'Café Portal', status: 'Case study', keywords: 'Next.js offline-first React/TypeScript' },
+    { slug: 'two', name: 'Reading Space', status: 'Private demonstration', keywords: 'React' },
+  ];
+  for (const query of ['Cafe', 'next js', 'next-js', 'offline first', 'React TypeScript']) {
+    assert.deepEqual(searchDirectory(entries, query).map(item => item.slug), ['one']);
+  }
+  assert.deepEqual(searchDirectory(entries, '---'), []);
+  assert.deepEqual(searchDirectory(entries, 'Cafe', 'Private demonstration'), []);
+});

@@ -1,14 +1,19 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Send } from "lucide-react";
 import styles from "./contact.module.css";
 import { enquiryDraft, providerAccepted } from "./submission";
 import { ENQUIRY_SERVICES, enquiryTopic } from "@/content/enquiry";
 
+const subscribe = () => () => {};
+const hydrated = () => true;
+const serverHydrated = () => false;
+
 type FormState = "idle" | "sending" | "sent" | "error";
 
 export default function ContactForm() {
+  const ready = useSyncExternalStore(subscribe, hydrated, serverHydrated);
   const formRef = useRef<HTMLFormElement>(null);
   const sendingRef = useRef(false);
   const [state, setState] = useState<FormState>("idle");
@@ -41,7 +46,7 @@ export default function ContactForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sendingRef.current) return;
+    if (!ready || sendingRef.current) return;
 
     for (const name of ["name", "message"]) {
       const field = event.currentTarget.elements.namedItem(name);
@@ -167,7 +172,7 @@ export default function ContactForm() {
         </label>
 
         <div className={styles.formFooter}>
-          <button type="submit" disabled={state === "sending"}>
+          <button type="submit" disabled={!ready || state === "sending"}>
             <Send aria-hidden="true" />
             {state === "sending" ? "Sending" : "Send message"}
           </button>
