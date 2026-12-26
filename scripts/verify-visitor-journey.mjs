@@ -125,7 +125,7 @@ try {
   await noScript.goto(`${base}/blog`, { waitUntil: 'domcontentloaded' });
   assert.ok(await noScript.$('main a[href="/feed.xml"]'), 'RSS must be available without JavaScript');
   await noScript.goto(`${base}/blog/design-second-language`, { waitUntil: 'domcontentloaded' });
-  assert.equal(await noScript.$eval('nav[aria-labelledby="related-writing"] a', links => links.length), 2);
+  assert.equal(await noScript.$eval('nav[aria-labelledby="related-writing"] a', links => links.length), 2, 'Both related articles must be available without JavaScript');
   assert.ok(await noScript.$('main a[href="/feed.xml"]'));
   for (const width of [320, 390, 768, 1440]) {
     await noScript.setViewport({ width, height: 844 });
