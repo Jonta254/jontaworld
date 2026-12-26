@@ -7,12 +7,16 @@ import styles from "./blog.module.css";
 
 export const metadata = routeMetadata("Writing", "Notes on the overlap between the electrical trade and building software: architecture, design, and the discipline both demand.", "/blog");
 
-const formatMonth = (date: string) => new Intl.DateTimeFormat("en", { month: "short", year: "numeric" }).format(new Date(`${date}T00:00:00Z`));
+const formatMonth = (date: string) => new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 
 export default function BlogPage() {
   return (
     <div className={styles.page}>
       <PageHeader eyebrow="Writing" tone="coral" title="Notes from the overlap." lede="A few pieces on what the trade taught me about software, and what software taught me back." />
+      <div className={styles.feedBar}>
+        <p>Follow new essays in your feed reader.</p>
+        <a href="/feed.xml" className={styles.feedLink}>RSS feed <span aria-hidden="true">↗</span></a>
+      </div>
       <ol className={styles.list}>
         {POSTS.map((post, index) => (
           <li key={post.slug}>

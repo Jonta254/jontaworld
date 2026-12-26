@@ -62,6 +62,15 @@ const feed = read('feed.xml.body');
 for (const route of routes.filter(route => route.startsWith('/blog/'))) {
   assert.ok(feed.includes(`<link>${origin}${route}</link>`), `RSS missing ${route}`);
 }
+const articles = routes.filter(route => route.startsWith('/blog/'));
+for (const route of ['/blog', ...articles]) {
+  const html = read(fileFor(route));
+  const hrefs = tags(html, 'a').map(tag => attr(tag, 'href'));
+  assert.ok(hrefs.includes('/feed.xml'), `${route}: RSS must be discoverable as a visible link`);
+  for (const article of articles.filter(article => article !== route)) {
+    assert.ok(hrefs.includes(article), `${route}: missing reading link to ${article}`);
+  }
+}
 const webManifest = JSON.parse(read('manifest.webmanifest.body'));
 for (const icon of webManifest.icons) assert.ok(existsSync(join('public', icon.src.slice(1))), `Missing manifest icon ${icon.src}`);
 assert.ok(tags(read('contact.html'), 'form').some(tag => attr(tag, 'method') === 'post'), 'Contact form must not default to GET before hydration');
@@ -98,4 +107,7 @@ const notFound = read('_not-found.html');
 assert.equal(JSON.parse(read('_not-found.meta')).status, 404, 'Missing page must return 404');
 assert.ok(meta(notFound, 'robots').some(value => /\bnoindex\b/i.test(value)), '404 must not be indexed');
 assert.equal(links(notFound, 'canonical').length, 0, '404 must not canonicalize to the homepage');
+for (const route of ['/', '/portfolio', '/services', '/contact']) {
+  assert.ok(tags(notFound, 'a').some(tag => attr(tag, 'href') === route), `404 needs recovery link to ${route}`);
+}
 console.log(`PASS ${routes.length} indexable pages, internal links, RSS, robots, manifest, and 404`);

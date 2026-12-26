@@ -17,8 +17,8 @@ export default function NotFound() {
       <p className={styles.code}>404</p>
       <h1 className={styles.title}>No signal here.</h1>
       <p className={styles.body}>
-        The page you&rsquo;re looking for doesn&rsquo;t exist, or it moved
-        without leaving a wire behind.
+        The page you&rsquo;re looking for doesn&rsquo;t exist or may have moved.
+        Find a project, explore services, or get in touch.
       </p>
       <div className={styles.actions}>
         <Link href="/" className={styles.primary}>
@@ -26,6 +26,12 @@ export default function NotFound() {
         </Link>
         <Link href="/portfolio" className={styles.secondary}>
           See the work
+        </Link>
+        <Link href="/services" className={styles.secondary}>
+          Explore services
+        </Link>
+        <Link href="/contact" className={styles.secondary}>
+          Get in touch
         </Link>
       </div>
     </div>
