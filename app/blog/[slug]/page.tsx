@@ -66,7 +66,7 @@ export default async function BlogPost({
         </Link>
         <div className={styles.meta}>
           <span className={styles.topic}>{post.topic}</span>
-          <time dateTime={post.published}>{new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${post.published}T00:00:00Z`))}</time>
+          <time dateTime={post.published}>{new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${post.published}T00:00:00Z`))}</time>
           <span className={styles.time}>{post.readingTime}</span>
         </div>
         <h1 className={styles.title}>{post.title}</h1>
@@ -84,21 +84,28 @@ export default async function BlogPost({
       </div>
 
       {others.length > 0 && (
-        <aside className={styles.related}>
-          <h2 className={styles.relatedTitle}>Keep reading</h2>
+        <nav className={styles.related} aria-labelledby="related-writing">
+          <h2 id="related-writing" className={styles.relatedTitle}>Keep reading</h2>
           <ul className={styles.relatedList}>
             {others.map((o) => (
               <li key={o.slug}>
                 <Link href={`/blog/${o.slug}`} className={styles.relatedLink}>
-                  <span className={styles.relatedTopic}>{o.topic}</span>
-                  <span className={styles.relatedName}>{o.title}</span>
+                  <span className={styles.relatedCopy}>
+                    <span className={styles.relatedTopic}>{o.topic} · {o.readingTime}</span>
+                    <span className={styles.relatedName}>{o.title}</span>
+                    <span className={styles.relatedExcerpt}>{o.excerpt}</span>
+                  </span>
                   <span className={styles.arrow} aria-hidden="true">→</span>
                 </Link>
               </li>
             ))}
           </ul>
-        </aside>
+        </nav>
       )}
+      <div className={styles.readingActions}>
+        <Link href="/blog" className={styles.back}><span aria-hidden="true">←</span> All writing</Link>
+        <a href="/feed.xml" className={styles.back}>RSS feed <span aria-hidden="true">↗</span></a>
+      </div>
     </article>
   );
 }

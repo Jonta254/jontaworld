@@ -122,7 +122,20 @@ try {
   await noScript.goto(`${base}/contact`, { waitUntil: 'domcontentloaded' });
   assert.equal(await noScript.$eval('button[type="submit"]', button => button.disabled), true, 'Native contact submission must stay disabled without hydration');
   assert.ok(await noScript.$('a[href^="mailto:"]'), 'Direct email must remain available without JavaScript');
+  await noScript.goto(`${base}/blog`, { waitUntil: 'domcontentloaded' });
+  assert.ok(await noScript.$('main a[href="/feed.xml"]'), 'RSS must be available without JavaScript');
+  await noScript.goto(`${base}/blog/design-second-language`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await noScript.$eval('nav[aria-labelledby="related-writing"] a', links => links.length), 2);
+  assert.ok(await noScript.$('main a[href="/feed.xml"]'));
+  for (const width of [320, 390, 768, 1440]) {
+    await noScript.setViewport({ width, height: 844 });
+    assert.ok(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Reading page overflows at ${width}px`);
+  }
+  await noScript.goto(`${base}/missing-reading-test`, { waitUntil: 'domcontentloaded' });
+  assert.ok(await noScript.$('main a[href="/services"]'));
+  assert.ok(await noScript.$('main a[href="/contact"]'));
   await noScript.close();
+  console.log('PASS accessible reading links, RSS, article reflow and missing-page recovery without JavaScript');
   console.log('PASS no-JavaScript contact fallback');
 } finally {
   await browser?.close();

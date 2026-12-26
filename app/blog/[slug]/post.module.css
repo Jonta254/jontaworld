@@ -114,14 +114,29 @@
 .relatedList { display: flex; flex-direction: column; list-style: none; }
 
 .relatedLink {
-  display: flex;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--space-4);
-  padding-block: var(--space-4);
-  border-top: 1px solid var(--line);
+  min-height: var(--tap);
+  padding: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
   text-decoration: none;
 }
-.relatedList li:first-child .relatedLink { border-top: 0; }
+.relatedList { gap: var(--space-3); }
+.relatedCopy { min-width: 0; display: grid; gap: var(--space-2); }
+.relatedLink:is(:hover, :focus-visible) { border-color: var(--accent); }
+.relatedExcerpt { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-base); overflow-wrap: anywhere; }
+.readingActions {
+  max-width: var(--container-prose);
+  margin: var(--space-5) auto 0;
+  padding-inline: var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
 
 .relatedTopic {
   font-family: var(--font-mono);
@@ -129,15 +144,14 @@
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--accent);
-  flex-shrink: 0;
-  min-width: 6ch;
+  overflow-wrap: anywhere;
 }
 
 .relatedName {
   font-family: var(--font-serif);
   font-size: var(--text-lg);
   color: var(--ink);
-  flex: 1;
+  overflow-wrap: anywhere;
   transition: color var(--dur-fast) var(--ease-out);
 }
 .relatedLink:hover .relatedName { color: var(--accent); }

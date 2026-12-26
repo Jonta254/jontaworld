@@ -56,3 +56,8 @@
 
 .secondary { border: 1px solid var(--line-strong); color: var(--ink); }
 .secondary:hover { border-color: var(--ink); }
+
+@media (max-width: 480px) {
+  .actions { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .actions a { justify-content: center; text-align: center; }
+}
