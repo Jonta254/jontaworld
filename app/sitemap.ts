@@ -7,6 +7,17 @@ import { POSTS } from "@/content/blog";
 // significantly updated on this date, across every indexable route.
 const LAST_SITE_WIDE_UPDATE = "2026-12-12";
 
+// These are substantive content/feature revisions, not build timestamps.
+// Keep the older shared date for pages that did not change.
+const CONTENT_UPDATES: Record<string, string> = {
+  "/services": "2026-12-27",
+  "/now": "2026-12-27",
+  "/lab": "2026-12-27",
+  "/blog": "2026-12-26",
+  "/portfolio": "2026-12-25",
+  "/contact": "2026-12-25",
+};
+
 /* Derived from the real content, not a hand-maintained list , so it can never
    drift out of sync with the pages that actually exist (the previous version
    listed three portfolio slugs that had no page). */
@@ -24,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { url: `${base}/now`, changeFrequency: "weekly", priority: 0.6 },
       { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.6 },
     ] as const
-  ).map((e) => ({ ...e, lastModified: e.url === `${base}/services` ? "2026-12-23" : LAST_SITE_WIDE_UPDATE }));
+  ).map((e) => ({ ...e, lastModified: CONTENT_UPDATES[new URL(e.url).pathname] ?? LAST_SITE_WIDE_UPDATE }));
 
   const projects: MetadataRoute.Sitemap = PROJECTS.map((p) => ({
     url: `${base}/portfolio/${p.slug}`,
