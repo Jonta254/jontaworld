@@ -8,9 +8,9 @@ import styles from "./now.module.css";
 export const metadata = routeMetadata("Now", "What Josiah is building, learning, and noticing right now.", "/now");
 
 const MOMENTS = [
-  { src: "/showcase/electracore-feature.webp", alt: "ElectraCore electrical calculator interface", label: "Learning through the trade" },
-  { src: "/showcase/apprenticelog-feature.webp", alt: "ApprenticeLog work-entry overview", label: "Removing friction from real work" },
-  { src: "/showcase/traildesk-feature.webp", alt: "TrailDesk destination planning interface", label: "Designing for life away from a desk" },
+  { src: "/showcase/electracore-feature.webp", alt: "ElectraCore electrical calculator interface", name: "ElectraCore", label: "Learning through the trade", href: "/portfolio/electracore" },
+  { src: "/showcase/apprenticelog-feature.webp", alt: "ApprenticeLog work-entry overview", name: "ApprenticeLog", label: "Removing friction from real work", href: "/portfolio/apprenticelog" },
+  { src: "/showcase/traildesk-feature.webp", alt: "TrailDesk destination planning interface", name: "TrailDesk", label: "Designing for life away from a desk", href: "/portfolio/traildesk" },
 ];
 
 export default function NowPage() {
@@ -26,10 +26,16 @@ export default function NowPage() {
       <div className={styles.main}>
         <figure className={styles.moments}>
           {MOMENTS.map((moment) => (
-            <div className={styles.moment} key={moment.src}>
-              <Image src={moment.src} alt={moment.alt} fill sizes="(max-width: 700px) 100vw, 33vw" />
-              <span>{moment.label}</span>
-            </div>
+            <Link className={styles.moment} href={moment.href} key={moment.src}>
+              <div className={styles.momentMedia}>
+                <Image src={moment.src} alt={moment.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" />
+              </div>
+              <div className={styles.momentCopy}>
+                <strong>{moment.name}</strong>
+                <span>{moment.label}</span>
+                <span className={styles.momentAction}>Read case study <span aria-hidden="true">→</span></span>
+              </div>
+            </Link>
           ))}
           <figcaption>A few product screens across electrical learning, apprenticeship records, and trip planning.</figcaption>
         </figure>
@@ -50,7 +56,7 @@ export default function NowPage() {
                 {group.items.map((item, index) => (
                   <li key={item.title} className={styles.item}>
                     <span className={styles.num}>{String(index + 1).padStart(2, "0")}</span>
-                    <div><h3>{item.title}</h3><p>{item.note}</p></div>
+                    <div><h3>{item.title}</h3><p>{item.note}</p>{item.href && <Link className={styles.itemLink} href={item.href}>View {item.title} in the portfolio <span aria-hidden="true">→</span></Link>}</div>
                   </li>
                 ))}
               </ol>

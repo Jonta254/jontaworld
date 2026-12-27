@@ -134,7 +134,14 @@ try {
   await noScript.goto(`${base}/missing-reading-test`, { waitUntil: 'domcontentloaded' });
   assert.ok(await noScript.$('main a[href="/services"]'));
   assert.ok(await noScript.$('main a[href="/contact"]'));
+  await noScript.goto(`${base}/now`, { waitUntil: 'domcontentloaded' });
+  assert.ok(await noScript.$('main a[href="/portfolio/electracore"] img'), 'Real screenshot should be linked to its case study');
+  assert.ok(await noScript.$('main a[href="/portfolio#project-school-results"]'), 'Current build needs labelled portfolio preview');
+  await noScript.goto(`${base}/services`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await noScript.evaluate(() => document.querySelectorAll('[data-service-evidence] a').length), 6);
+  assert.ok(await noScript.$('#service-04 a[href="/portfolio/pure-entertainment"]'));
   await noScript.close();
+  console.log('PASS service evidence and real product previews without JavaScript');
   console.log('PASS accessible reading links, RSS, article reflow and missing-page recovery without JavaScript');
   console.log('PASS no-JavaScript contact fallback');
 } finally {

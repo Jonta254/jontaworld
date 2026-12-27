@@ -1,7 +1,7 @@
 export type NowGroup = {
   label: string;
   intro: string;
-  items: { title: string; note: string }[];
+  items: { title: string; note: string; href?: string }[];
 };
 
 export const NOW: NowGroup[] = [
@@ -9,10 +9,10 @@ export const NOW: NowGroup[] = [
     label: "Building",
     intro: "A few current builds, each shaped around a different real-world need.",
     items: [
-      { title: "Worklane", note: "Running an invited, unpaid pilot for product feedback and research studies, from a clear brief to a reviewed contribution." },
-      { title: "Passagewell", note: "Building a calm Scripture reading and reflection space, with personal notes kept on the reader’s device." },
-      { title: "School Results", note: "Developing an academic workspace for learner records, marks review, and draft reporting with synthetic preview data." },
-      { title: "Innera", note: "Exploring mental health education and discovery through a private demonstration with fictional providers." },
+      { title: "Worklane", href: "/portfolio#project-worklane", note: "Running an invited, unpaid pilot for product feedback and research studies, from a clear brief to a reviewed contribution." },
+      { title: "Passagewell", href: "/portfolio#project-passagewell", note: "Building a calm Scripture reading and reflection space, with personal notes kept on the reader’s device." },
+      { title: "School Results", href: "/portfolio#project-school-results", note: "Developing an academic workspace for learner records, marks review, and draft reporting with synthetic preview data." },
+      { title: "Innera", href: "/portfolio#project-innera", note: "Exploring mental health education and discovery through a private demonstration with fictional providers." },
     ],
   },
   {
