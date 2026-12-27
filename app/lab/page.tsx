@@ -67,7 +67,7 @@ function CodeBlock({ children, label }: { children: string; label: string }) {
   return (
     <figure className={styles.codeFigure}>
       <figcaption>{label}</figcaption>
-      <pre tabIndex={0}><code>{children}</code></pre>
+      <pre tabIndex={0} role="region" aria-label={`${label}: scrollable code`}><code>{children}</code></pre>
     </figure>
   );
 }
@@ -117,6 +117,7 @@ export default function LabPage() {
           <li><a href="#responsive-systems">Responsive systems</a></li>
           <li><a href="#defensive-data">Defensive data</a></li>
           <li><a href="#accessible-states">Accessible states</a></li>
+          <li><a href="#technical-systems">Technical systems</a></li>
           <li><a href="#verification">Verification</a></li>
         </ul>
       </nav>
@@ -156,8 +157,8 @@ export default function LabPage() {
             result="Context remains visible on desktop while mobile actions become linear."
           />
           <div className={styles.deviceRow}>
-            <figure className={styles.desktopDevice}><Image src="/showcase/traildesk-feature.webp" alt="TrailDesk destination discovery interface at desktop width" width={1440} height={900} sizes="(min-width: 900px) 62vw, 100vw" /><figcaption>Desktop · destination context stays visible</figcaption></figure>
-            <figure className={styles.mobileDevice}><Image src="/showcase/traildesk-mobile.webp" alt="TrailDesk interface adapted to a narrow mobile viewport" width={390} height={844} sizes="180px" /><figcaption>Mobile · actions become linear</figcaption></figure>
+            <figure className={styles.desktopDevice}><a className={styles.screenLink} href="/showcase/traildesk-feature.webp" target="_blank" rel="noopener noreferrer" data-lab-screenshot><Image src="/showcase/traildesk-feature.webp" alt="TrailDesk destination discovery interface at desktop width" width={1440} height={900} sizes="(min-width: 700px) 60vw, 90vw" /><span>Open desktop screenshot (new tab) <span aria-hidden="true">↗</span></span></a><figcaption>Desktop · destination context stays visible</figcaption></figure>
+            <figure className={styles.mobileDevice}><a className={styles.screenLink} href="/showcase/traildesk-mobile.webp" target="_blank" rel="noopener noreferrer" data-lab-screenshot><Image src="/showcase/traildesk-mobile.webp" alt="TrailDesk interface adapted to a narrow mobile viewport" width={390} height={844} sizes="(min-width: 1100px) 240px, (min-width: 700px) 25vw, 260px" /><span>Open mobile screenshot (new tab) <span aria-hidden="true">↗</span></span></a><figcaption>Mobile · actions become linear</figcaption></figure>
           </div>
           <p className={styles.note}>The layout changes hierarchy rather than shrinking the desktop composition.</p>
           <EvidenceLinks live="https://traildesk.vercel.app" source="https://github.com/Jonta254/traildesk" />
@@ -193,7 +194,7 @@ export default function LabPage() {
           <EvidenceLinks live="https://safesignal-beta.vercel.app" source="https://github.com/Jonta254/safesignal" />
         </article>
 
-        <article className={`${styles.panel} ${styles.technical}`}>
+        <article id="technical-systems" className={`${styles.panel} ${styles.technical}`}>
           <div className={styles.headingRow}>
             <div><p className={styles.kind}>From ElectraCore · Code and result</p><h2>Technical content earns the screen.</h2></div>
             <span className={styles.status}>Live product</span>
@@ -206,12 +207,12 @@ export default function LabPage() {
           <div className={styles.technicalViews}>
             <figure className={styles.browserStudy}>
               <div className={styles.browserBar}><i /><i /><i /><span>electracore.vercel.app/calculate</span></div>
-              <Image src="/showcase/electracore-feature.webp" alt="ElectraCore electrical calculation tools rendered from the live application" width={1440} height={900} sizes="(min-width: 900px) 43vw, 100vw" />
+              <a className={styles.screenLink} href="/showcase/electracore-feature.webp" target="_blank" rel="noopener noreferrer" data-lab-screenshot><Image src="/showcase/electracore-feature.webp" alt="ElectraCore electrical calculation tools rendered from the live application" width={1440} height={900} sizes="(min-width: 1100px) 43vw, 90vw" /><span>Open calculator screenshot (new tab) <span aria-hidden="true">↗</span></span></a>
               <figcaption>Eight calculators with local saved results</figcaption>
             </figure>
             <figure className={styles.browserStudy}>
               <div className={styles.browserBar}><i /><i /><i /><span>electracore.vercel.app/design</span></div>
-              <Image src="/showcase/electracore-design.webp" alt="ElectraCore circuit designer rendered from the live application" width={1440} height={900} sizes="(min-width: 900px) 43vw, 100vw" />
+              <a className={styles.screenLink} href="/showcase/electracore-design.webp" target="_blank" rel="noopener noreferrer" data-lab-screenshot><Image src="/showcase/electracore-design.webp" alt="ElectraCore circuit designer rendered from the live application" width={1440} height={900} sizes="(min-width: 1100px) 43vw, 90vw" /><span>Open circuit designer screenshot (new tab) <span aria-hidden="true">↗</span></span></a>
               <figcaption>Load to cable design workflow</figcaption>
             </figure>
           </div>

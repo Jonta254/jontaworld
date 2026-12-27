@@ -117,6 +117,25 @@ try {
   assert.equal(await page.$('a[href="#contact-options"]'), null);
   console.log('PASS case study enquiry, simulated provider failure, copy recovery, and confirmation reset');
   console.log('PASS mobile directory search, clear, project jump and editable service referral');
+  await page.goto(`${base}/lab`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('button', { visible: true });
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('button')).some(button => button.textContent === 'Edit approved entry' && !button.disabled));
+  const demoButton = label => page.evaluate(text => {
+    const button = Array.from(document.querySelectorAll('button')).find(node => node.textContent === text);
+    if (!button || button.disabled) throw new Error('Unavailable demo control: ' + text);
+    button.click();
+  }, label);
+  const facts = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-lab-demo-facts] dd'), node => node.textContent));
+  await demoButton('Edit approved entry');
+  await page.waitForFunction(() => document.querySelector('#product-logic [aria-live="polite"]')?.textContent.includes('withdrew approval'));
+  assert.deepEqual(await facts(), ['submitted', '4', 'Yes']);
+  await demoButton('Approve revised entry');
+  await page.waitForFunction(() => document.querySelector('#product-logic [aria-live="polite"]')?.textContent.includes('current version is approved'));
+  assert.deepEqual(await facts(), ['approved', '5', 'Yes']);
+  await demoButton('Reset example');
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-lab-demo-facts] dd')).some(node => node.textContent === '3'));
+  assert.deepEqual(await facts(), ['approved', '3', 'Yes']);
+  console.log('PASS interactive approval, versioned revision and reset');
   const noScript = await browser.newPage();
   await noScript.setJavaScriptEnabled(false);
   await noScript.goto(`${base}/contact`, { waitUntil: 'domcontentloaded' });
@@ -140,7 +159,19 @@ try {
   await noScript.goto(`${base}/services`, { waitUntil: 'domcontentloaded' });
   assert.equal(await noScript.evaluate(() => document.querySelectorAll('[data-service-evidence] a').length), 6);
   assert.ok(await noScript.$('#service-04 a[href="/portfolio/pure-entertainment"]'));
+  await noScript.goto(`${base}/lab`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await noScript.evaluate(() => document.querySelectorAll('[data-lab-screenshot]').length), 4);
+  assert.ok(await noScript.evaluate(() => Array.from(document.querySelectorAll('#product-logic button')).every(button => button.disabled)), 'No-JavaScript demo must not invite inert actions');
+  assert.ok(await noScript.$('nav[aria-label="Lab contents"] a[href="#technical-systems"]'));
+  for (const width of [320, 390, 768, 1440]) {
+    await noScript.setViewport({ width, height: 844 });
+    assert.ok(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Lab overflows at ${width}px`);
+    if (width <= 390) {
+      assert.ok(await noScript.$eval('[data-lab-screenshot][href="/showcase/traildesk-mobile.webp"] img', image => image.getBoundingClientRect().width >= 180), 'Mobile screenshot must have room to read');
+    }
+  }
   await noScript.close();
+  console.log('PASS full-size lab screenshots and narrow-screen reflow without JavaScript');
   console.log('PASS service evidence and real product previews without JavaScript');
   console.log('PASS accessible reading links, RSS, article reflow and missing-page recovery without JavaScript');
   console.log('PASS no-JavaScript contact fallback');
