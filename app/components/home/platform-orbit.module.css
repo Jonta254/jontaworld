@@ -259,6 +259,11 @@
 
 @media (max-width: 900px) {
   .orbit { width: 100%; max-width: 600px; margin-inline: auto; margin-top: 28px; }
+  /* Isolate the expensive orbit layout from the first-view introduction.
+     No paint containment: the existing cards, shadows and focus outlines
+     must continue to extend naturally beyond the stage. */
+  .stage { contain: layout style; }
+  .index { content-visibility: auto; contain-intrinsic-block-size: auto 160px; }
 }
 
 @media (max-width: 480px) {
@@ -308,3 +313,5 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .capture img, .thumbnail { transition: none; }
 }
+
+@media print { .index { content-visibility: visible; contain-intrinsic-block-size: none; } }

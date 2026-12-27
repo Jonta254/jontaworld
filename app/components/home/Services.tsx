@@ -20,7 +20,7 @@ export default function Services() {
           </li>
         ))}
       </ol>
-      <Link className={styles.serviceEnquiry} href="/services">Explore the full service guide</Link>
+      <Link prefetch={false} className={styles.serviceEnquiry} href="/services">Explore the full service guide</Link>
       <section className={styles.process} aria-labelledby="process-title">
         <div><p className={styles.processLabel}>How a project moves</p><h3 id="process-title">A clear path from problem to launch.</h3></div>
         <ol>
@@ -32,7 +32,7 @@ export default function Services() {
         </ol>
       </section>      <div className={styles.close}>
         <div><p className={styles.closeLabel}>Something less standard?</p><h3>If it involves a browser, interface, workflow, data, automation, or digital product, I can probably help shape it.</h3></div>
-        <div className={styles.actions}><Link className={styles.primary} href="/contact">Tell me what you need <span aria-hidden="true">→</span></Link><Link className={styles.secondary} href="/portfolio">See selected work</Link></div>
+        <div className={styles.actions}><Link prefetch={false} className={styles.primary} href="/contact">Tell me what you need <span aria-hidden="true">→</span></Link><Link prefetch={false} className={styles.secondary} href="/portfolio">See selected work</Link></div>
       </div>
     </>
   );

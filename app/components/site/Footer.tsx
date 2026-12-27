@@ -22,7 +22,7 @@ export default function Footer() {
             Have something that needs building properly?
           </h2>
           <p className={styles.promptMeta}>Product direction · Interface design · Engineering</p>
-          <Link className={styles.email} href="/contact">
+          <Link prefetch={false} className={styles.email} href="/contact">
             <MessageSquare className={styles.mailIcon} aria-hidden="true" />
             Start a project
             <span className={styles.arrow} aria-hidden="true">→</span>
@@ -35,13 +35,13 @@ export default function Footer() {
             <ul className={styles.list}>
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <Link className={styles.link} href={item.href}>
+                  <Link prefetch={false} className={styles.link} href={item.href}>
                     <span>{item.label}</span><span className={styles.linkArrow} aria-hidden="true">→</span>
                   </Link>
                 </li>
               ))}
               <li>
-                <Link className={styles.link} href="/contact"><span>Contact</span><span className={styles.linkArrow} aria-hidden="true">→</span></Link>
+                <Link prefetch={false} className={styles.link} href="/contact"><span>Contact</span><span className={styles.linkArrow} aria-hidden="true">→</span></Link>
               </li>
             </ul>
           </div>
@@ -69,7 +69,7 @@ export default function Footer() {
       </div>
 
       <div className={styles.base}>
-        <Link href="/" className={styles.identity} aria-label={`${SITE.brand} home`}>
+        <Link prefetch={false} href="/" className={styles.identity} aria-label={`${SITE.brand} home`}>
           <BrandMark className={styles.logo} />
           <span className={styles.brand}>{SITE.brand}</span>
         </Link>
