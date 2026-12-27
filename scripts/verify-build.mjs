@@ -84,6 +84,15 @@ assert.ok(tags(read('contact.html'), 'section').some(tag => attr(tag, 'id') === 
 const serviceLinks = tags(read('index.html'), 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
 assert.equal(new Set(serviceLinks).size, 7, 'Each service should link to its specific enquiry');
 const services = read('services.html');
+assert.equal(tags(services, 'div').filter(tag => attr(tag, 'data-service-evidence') !== undefined).length, 6, 'Service evidence must link to existing work');
+const nowLinks = tags(read('now.html'), 'a').map(tag => attr(tag, 'href'));
+for (const slug of ['electracore', 'apprenticelog', 'traildesk']) {
+  assert.ok(nowLinks.includes('/portfolio/' + slug), 'Now screenshot must lead to case study: ' + slug);
+}
+for (const slug of ['worklane', 'passagewell', 'school-results', 'innera']) {
+  assert.ok(nowLinks.includes('/portfolio#project-' + slug), 'Current build must lead to labelled preview: ' + slug);
+  assert.ok(projectIds.includes('project-' + slug), 'Current build target must exist: ' + slug);
+}
 const guideLinks = tags(services, 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
 assert.deepEqual([...new Set(guideLinks)].sort(), [...new Set(serviceLinks)].sort(), 'Service guide and homepage should offer the same enquiry choices');
 const guideSections = tags(services, 'section').map(tag => attr(tag, 'id')).filter(id => /^service-\d{2}$/.test(id ?? ''));

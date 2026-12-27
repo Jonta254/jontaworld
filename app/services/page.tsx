@@ -16,6 +16,16 @@ const scope: Record<string, { fit: string; prepare: string }> = {
   "07": { fit: "Your website is already live but visitors struggle to use it, find information, or complete tasks.", prepare: "The existing URL, known problems, and examples of the experience you want to improve." },
 };
 
+// Link to existing work rather than presenting hypothetical client outcomes.
+const evidence: Record<string, { href: string; label: string; note: string }> = {
+  "01": { href: "/", label: "Explore the jontAWorld website", note: "A working portfolio, service guide and enquiry flow." },
+  "02": { href: "/portfolio/pure-entertainment", label: "PURE Entertainment case study", note: "Brand website and event discovery; sales and ticket issuance are not enabled." },
+  "03": { href: "/portfolio/apprenticelog", label: "ApprenticeLog case study", note: "Work records, review states, local data and exports." },
+  "04": { href: "/portfolio/pure-entertainment", label: "PURE collection preview", note: "Collection browsing, saved pieces and order quotes; live payments are not enabled." },
+  "05": { href: "/portfolio/digilearn", label: "DigiLearn case study", note: "A public learning product with a clear route into structured learning." },
+  "07": { href: "/lab#responsive-systems", label: "TrailDesk responsive interface study", note: "Desktop and mobile layouts, with a real engineering explanation." },
+};
+
 export default function ServicesPage() {
   return (
     <div className={styles.page}>
@@ -41,6 +51,13 @@ export default function ServicesPage() {
               <ul>{service.includes.map(item => <li key={item}>{item}</li>)}</ul>
               <h3>What to prepare</h3>
               <p>{scope[service.num]?.prepare}</p>
+              {evidence[service.num] && (
+                <div className={styles.evidence} data-service-evidence={service.num}>
+                  <h3>Related work</h3>
+                  <Link href={evidence[service.num].href}>{evidence[service.num].label} <span aria-hidden="true">→</span></Link>
+                  <p>{evidence[service.num].note}</p>
+                </div>
+              )}
             </div>
           </section>
         ))}

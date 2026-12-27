@@ -25,3 +25,8 @@
 .planning dd { margin-top: var(--space-2); }
 @media (min-width: 820px) { .service { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); } }
 @media (max-width: 620px) { .intro h1 { font-size: clamp(2.35rem, 10vw, 3.2rem); } .intro p { font-size: var(--text-base); } }
+
+.evidence { margin-top: var(--space-5); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); min-width: 0; }
+.evidence a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap); color: var(--accent); font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; text-underline-offset: .2em; }
+.evidence a:hover { color: var(--accent-hover); }
+.evidence p { margin-top: var(--space-1); }
