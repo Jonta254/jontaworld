@@ -1,11 +1,15 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import styles from "./lab.module.css";
 
 type EntryState = "approved" | "submitted";
+const subscribe = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
 
 export default function LabStateDemo() {
+  const ready = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const [state, setState] = useState<EntryState>("approved");
   const [version, setVersion] = useState(4);
   const [history, setHistory] = useState(3);
@@ -14,6 +18,13 @@ export default function LabStateDemo() {
     if (state === "approved") {
       setState("submitted");
       setVersion((value) => value + 1);
+      setHistory((value) => value + 1);
+    }
+  }
+
+  function reviewEntry() {
+    if (state === "submitted") {
+      setState("approved");
       setHistory((value) => value + 1);
     }
   }
@@ -27,7 +38,7 @@ export default function LabStateDemo() {
   return (
     <div className={styles.demo}>
       <div className={styles.demoHeader}>
-        <p className={styles.outputLabel}>Working state model</p>
+        <p className={styles.outputLabel}>Interactive example · sample data</p>
         <span className={styles.version}>Version {version}</span>
       </div>
       <div className={styles.entryCard}>
@@ -39,19 +50,21 @@ export default function LabStateDemo() {
           {state === "approved" ? "Approved" : "Submitted"}
         </span>
       </div>
-      <p className={styles.demoResult} aria-live="polite">
+      <p className={styles.demoResult} aria-live="polite" aria-atomic="true">
         {state === "approved"
-          ? "The work is approved and its audit history is intact."
+          ? "The current version is approved and its audit history is intact."
           : "The edit created a new version, withdrew approval, and added an audit event."}
       </p>
-      <dl className={styles.demoFacts}>
+      <dl className={styles.demoFacts} data-lab-demo-facts>
         <div><dt>Status</dt><dd>{state}</dd></div>
         <div><dt>History events</dt><dd>{history}</dd></div>
         <div><dt>Data retained</dt><dd>Yes</dd></div>
       </dl>
+      {!ready && <p className={styles.note}>Enable JavaScript to try the example. The code and product links remain available.</p>}
       <div className={styles.demoActions}>
-        <button type="button" onClick={editApprovedEntry} disabled={state !== "approved"}>Edit approved entry</button>
-        <button type="button" onClick={resetDemo}>Reset example</button>
+        <button type="button" onClick={editApprovedEntry} disabled={!ready || state !== "approved"}>Edit approved entry</button>
+        <button type="button" onClick={reviewEntry} disabled={!ready || state !== "submitted"}>Approve revised entry</button>
+        <button type="button" onClick={resetDemo} disabled={!ready}>Reset example</button>
       </div>
     </div>
   );

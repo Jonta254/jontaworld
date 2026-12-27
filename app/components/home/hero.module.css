@@ -31,7 +31,7 @@
 @media (max-width: 900px) {
   .hero { display: block; padding-top: 44px; }
   /* Keep mobile text layout independent of the explorer’s dimensions. */
-  .intro { max-width: 610px; contain: layout; }
+  .intro { max-width: 610px; contain: layout; text-rendering: auto; }
   .headline { font-size: clamp(42px, 7.8vw, 66px); }
   .kicker { margin-bottom: 24px; font-size: 11px; }
   .lede { font-size: 16px; margin-top: 26px; }
