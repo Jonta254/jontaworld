@@ -153,6 +153,14 @@ try {
   await noScript.goto(`${base}/missing-reading-test`, { waitUntil: 'domcontentloaded' });
   assert.ok(await noScript.$('main a[href="/services"]'));
   assert.ok(await noScript.$('main a[href="/contact"]'));
+  await noScript.goto(`${base}/about`, { waitUntil: 'domcontentloaded' });
+  assert.equal(await noScript.evaluate(() => document.querySelectorAll('nav[aria-label="About page contents"] a').length), 4);
+  assert.equal(await noScript.evaluate(() => document.querySelectorAll('#evidence a[href^="/lab#"]').length), 3);
+  for (const width of [320, 390, 768, 1440]) {
+    await noScript.setViewport({ width, height: 844 });
+    assert.ok(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `About page overflows at ${width}px`);
+  }
+  console.log('PASS About navigation, evidence, and enquiry paths without JavaScript');
   await noScript.goto(`${base}/now`, { waitUntil: 'domcontentloaded' });
   assert.ok(await noScript.$('main a[href="/portfolio/electracore"] img'), 'Real screenshot should be linked to its case study');
   assert.ok(await noScript.$('main a[href="/portfolio#project-school-results"]'), 'Current build needs labelled portfolio preview');

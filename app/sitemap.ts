@@ -10,6 +10,7 @@ const LAST_SITE_WIDE_UPDATE = "2026-12-12";
 // These are substantive content/feature revisions, not build timestamps.
 // Keep the older shared date for pages that did not change.
 const CONTENT_UPDATES: Record<string, string> = {
+  "/about": "2026-12-29",
   "/services": "2026-12-27",
   "/now": "2026-12-27",
   "/lab": "2026-12-27",

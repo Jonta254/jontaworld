@@ -85,6 +85,20 @@ const serviceLinks = tags(read('index.html'), 'a').map(tag => attr(tag, 'href'))
 assert.equal(new Set(serviceLinks).size, 7, 'Each service should link to its specific enquiry');
 const services = read('services.html');
 assert.equal(tags(services, 'div').filter(tag => attr(tag, 'data-service-evidence') !== undefined).length, 6, 'Service evidence must link to existing work');
+const about = read('about.html');
+const aboutLinks = tags(about, 'a').map(tag => attr(tag, 'href'));
+for (const id of ['background', 'practice', 'evidence', 'approach']) {
+  assert.ok(aboutLinks.includes('#' + id), 'About contents must link to ' + id);
+  assert.ok([...tags(about, 'section'), ...tags(about, 'div')].some(tag => attr(tag, 'id') === id), 'About section target must exist: ' + id);
+}
+for (const slug of ['apprenticelog', 'traildesk', 'digilearn']) {
+  assert.ok(aboutLinks.includes('/portfolio/' + slug), 'About evidence must link to ' + slug);
+}
+for (const id of ['product-logic', 'responsive-systems', 'defensive-data']) {
+  assert.ok(aboutLinks.includes('/lab#' + id), 'About must link to Lab evidence: ' + id);
+  assert.ok(tags(read('lab.html'), 'article').some(tag => attr(tag, 'id') === id), 'Lab evidence target must exist: ' + id);
+}
+assert.ok(aboutLinks.includes('/contact#enquiry'), 'About must provide a direct enquiry path');
 const nowLinks = tags(read('now.html'), 'a').map(tag => attr(tag, 'href'));
 for (const slug of ['electracore', 'apprenticelog', 'traildesk']) {
   assert.ok(nowLinks.includes('/portfolio/' + slug), 'Now screenshot must lead to case study: ' + slug);
