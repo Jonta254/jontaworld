@@ -16,7 +16,7 @@ const CONTENT_UPDATES: Record<string, string> = {
   "/lab": "2026-12-27",
   "/blog": "2026-12-26",
   "/portfolio": "2026-12-25",
-  "/contact": "2026-12-25",
+  "/contact": "2026-12-30",
 };
 
 /* Derived from the real content, not a hand-maintained list , so it can never

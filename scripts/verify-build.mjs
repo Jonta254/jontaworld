@@ -125,7 +125,10 @@ for (const route of routes.filter(route => route.startsWith('/portfolio/'))) {
 const thumbnails = tags(read('index.html'), 'div').filter(tag => attr(tag, 'data-orbit-thumbnail') !== undefined);
 assert.equal(thumbnails.length, 10, 'Every orbit product needs its real thumbnail');
 assert.ok(readFileSync('public/showcase/orbit-sheet.webp').byteLength < 100_000, 'Orbit contact sheet should stay under 100 KB');
-assert.ok(tags(read('contact.html'), 'nav').some(tag => attr(tag, 'id') === 'contact-options'), 'Email fallback needs a real target');
+const contact = read('contact.html');
+assert.ok(tags(contact, 'nav').some(tag => attr(tag, 'id') === 'contact-options'), 'Email fallback needs a real target');
+assert.ok(tags(contact, 'a').some(tag => attr(tag, 'href') === '#contact-options'), 'Visitors must be able to jump to email options');
+assert.ok(tags(contact, 'button').some(tag => attr(tag, 'data-copy-draft') !== undefined && attr(tag, 'type') === 'button'), 'Copy action must not submit the form');
 const notFound = read('_not-found.html');
 assert.equal(JSON.parse(read('_not-found.meta')).status, 404, 'Missing page must return 404');
 assert.ok(meta(notFound, 'robots').some(value => /\bnoindex\b/i.test(value)), '404 must not be indexed');

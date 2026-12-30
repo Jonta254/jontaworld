@@ -15,14 +15,14 @@ export default function ContactPage() {
         <header className={styles.intro}>
           <p className={styles.eyebrow}>Contact</p>
           <h1>Let us talk about what you are building.</h1>
-          <p>Share the problem, the stage you are at, and what a good result would look like. A rough idea is enough to begin.</p>
+          <p>Share the problem, the stage you are at, and what a good result would look like. A rough idea is enough to begin. <a href="#contact-options">Prefer direct email?</a></p>
         </header>
 
         <ContactForm />
 
         <nav id="contact-options" className={styles.actions} aria-label="Contact options">
           <a className={styles.primary} href={gmailUrl} target="_blank" rel="noopener noreferrer"><Mail aria-hidden="true" /><span><strong>Open Gmail</strong><small>Start a ready email</small></span></a>
-          <a href={"mailto:" + SITE.email}><Send aria-hidden="true" /><span><strong>Use email app</strong><small>Open your default app</small></span></a>
+          <a href={"mailto:" + SITE.email}><Send aria-hidden="true" /><span><strong>Use email app</strong><small>{SITE.email}</small></span></a>
           <a href={SOCIAL[0].href} target="_blank" rel="noopener noreferrer"><Code2 aria-hidden="true" /><span><strong>View GitHub</strong><small>Code and repositories</small></span></a>
         </nav>
 
