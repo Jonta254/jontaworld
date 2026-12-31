@@ -161,6 +161,21 @@ try {
   console.log('PASS interactive approval, versioned revision and reset');
   const noScript = await browser.newPage();
   await noScript.setJavaScriptEnabled(false);
+  await noScript.goto(base, { waitUntil: 'domcontentloaded' });
+  const pathwayLinks = 'nav[aria-labelledby="starting-points-title"] a';
+  assert.deepEqual(await noScript.$$eval(pathwayLinks, links => links.map(link => link.getAttribute('href'))), ['/services#service-02', '/services#service-03', '/about#evidence']);
+  for (const width of [320, 390, 768, 1440]) {
+    await noScript.setViewport({ width, height: 844 });
+    assert.ok(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Homepage overflows at ${width}px`);
+    assert.ok(await noScript.$$eval(pathwayLinks, links => links.every(link => {
+      const rect = link.getBoundingClientRect();
+      return rect.width >= 44 && rect.height >= 44;
+    })), `Starting-point controls too small at ${width}px`);
+  }
+  await noScript.click(`${pathwayLinks}[href="/services#service-02"]`);
+  await noScript.waitForFunction(() => location.pathname === '/services' && location.hash === '#service-02');
+  assert.ok(await noScript.$('#service-02 a[href="/contact?service=02#enquiry"]'));
+  console.log('PASS server-rendered homepage pathways, responsive targets, and contextual business enquiry');
   await noScript.goto(`${base}/contact`, { waitUntil: 'domcontentloaded' });
   assert.equal(await noScript.$eval('button[type="submit"]', button => button.disabled), true, 'Native contact submission must stay disabled without hydration');
   assert.ok(await noScript.$('a[href^="mailto:"]'), 'Direct email must remain available without JavaScript');

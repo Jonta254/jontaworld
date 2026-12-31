@@ -84,6 +84,17 @@ assert.ok(tags(read('contact.html'), 'section').some(tag => attr(tag, 'id') === 
 const serviceLinks = tags(read('index.html'), 'a').map(tag => attr(tag, 'href')).filter(href => /^\/contact\?service=\d{2}#enquiry$/.test(href ?? ''));
 assert.equal(new Set(serviceLinks).size, 7, 'Each service should link to its specific enquiry');
 const services = read('services.html');
+const home = read('index.html');
+assert.ok(tags(home, 'nav').some(tag => attr(tag, 'aria-labelledby') === 'starting-points-title'), 'Homepage must expose a named starting-point navigation');
+const homeLinks = tags(home, 'a').map(tag => attr(tag, 'href'));
+for (const [href, html, id] of [
+  ['/services#service-02', services, 'service-02'],
+  ['/services#service-03', services, 'service-03'],
+  ['/about#evidence', read('about.html'), 'evidence'],
+]) {
+  assert.ok(homeLinks.includes(href), 'Home starting-point link missing: ' + href);
+  assert.ok(tags(html, 'section').some(tag => attr(tag, 'id') === id), 'Home starting-point target missing: ' + href);
+}
 assert.equal(tags(services, 'div').filter(tag => attr(tag, 'data-service-evidence') !== undefined).length, 6, 'Service evidence must link to existing work');
 const about = read('about.html');
 const aboutLinks = tags(about, 'a').map(tag => attr(tag, 'href'));
