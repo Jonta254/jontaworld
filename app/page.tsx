@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Hero from "./components/home/Hero";
+import StartingPoints from "./components/home/StartingPoints";
 import Section from "./components/home/Section";
 import Statement from "./components/home/Statement";
 import Services from "./components/home/Services";
@@ -112,6 +113,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
+      <StartingPoints />
 
       <Section
         id="work"

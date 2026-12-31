@@ -95,27 +95,50 @@ try {
   // Fake provider and clipboard; no actual message or OS clipboard writes.
   await page.evaluate(() => {
     const original = window.fetch.bind(window);
-    window.fetch = (input, options) => String(input).startsWith('https://formsubmit.co/')
-      ? Promise.resolve(new Response(JSON.stringify({ success: window.__mockSuccess === true }), { status: 200 }))
-      : original(input, options);
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.__copiedDraft = text; } } });
+    window.__mockRequests = 0;
+    window.fetch = (input, options) => {
+      if (!String(input).startsWith('https://formsubmit.co/')) return original(input, options);
+      window.__mockRequests++;
+      return Promise.resolve(new Response(JSON.stringify({ success: window.__mockSuccess === true }), { status: 200 }));
+    };
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => {
+      if (window.__clipboardDenied) throw new Error('Clipboard unavailable');
+      window.__copiedDraft = text;
+    } } });
   });
+  assert.equal(await page.$eval('[data-copy-draft]', button => button.disabled), true, 'Empty drafts cannot be copied');
   await page.type('input[name="name"]', 'Test Visitor');
   await page.type('input[name="email"]', 'test@example.invalid');
   const message = 'This is a simulated enquiry for a browser test.';
   await page.type('textarea[name="message"]', message);
+  await page.click('[data-copy-draft]');
+  await page.waitForFunction(() => document.querySelector('[data-copy-status]')?.textContent.includes('Draft copied'));
+  assert.ok((await page.evaluate(() => window.__copiedDraft)).includes(message));
+  assert.equal(await page.evaluate(() => window.__mockRequests), 0, 'Copy must not send a message');
+  await page.type('textarea[name="message"]', ' Updated.');
+  await page.waitForFunction(() => document.querySelector('[data-copy-status]')?.textContent === '');
+  await page.evaluate(() => { window.__clipboardDenied = true; });
+  await page.click('[data-copy-draft]');
+  await page.waitForFunction(() => document.querySelector('[data-copy-status]')?.textContent.includes('unavailable'));
+  await page.evaluate(() => { window.__clipboardDenied = false; });
   await page.click('button[type="submit"]');
   await page.waitForSelector('[data-state="error"]');
-  assert.equal(await page.$eval('textarea[name="message"]', field => field.value), message);
-  await page.click('button[type="button"]:has(+ a[href="#contact-options"])');
-  await page.waitForFunction(() => typeof window.__copiedDraft === 'string');
+  assert.equal(await page.$eval('textarea[name="message"]', field => field.value), message + ' Updated.');
+  await page.click('[data-copy-draft]');
+  await page.waitForFunction(() => window.__copiedDraft?.includes('Updated.'));
   assert.ok((await page.evaluate(() => window.__copiedDraft)).includes(message));
+  assert.equal(await page.evaluate(() => window.__mockRequests), 1, 'Copy after failure must not retry submission');
   await page.evaluate(() => { window.__mockSuccess = true; });
   await page.click('button[type="submit"]');
   await page.waitForSelector('[data-state="sent"]');
   assert.equal(await page.$eval('textarea[name="message"]', field => field.value), '');
-  assert.equal(await page.$('a[href="#contact-options"]'), null);
-  console.log('PASS case study enquiry, simulated provider failure, copy recovery, and confirmation reset');
+  assert.equal(await page.$eval('[data-copy-draft]', button => button.disabled), true);
+  assert.ok(await page.$('.form a[href="#contact-options"], [data-copy-draft] + a[href="#contact-options"]'));
+  await page.type('textarea[name="message"]', 'New project');
+  await page.waitForSelector('[data-state="idle"]');
+  assert.equal(await page.$eval('[data-state="idle"]', node => node.textContent), '');
+  assert.equal(await page.evaluate(() => window.__mockRequests), 2);
+  console.log('PASS draft before submission, clipboard denial, simulated provider failure, recovery, and confirmation reset');
   console.log('PASS mobile directory search, clear, project jump and editable service referral');
   await page.goto(`${base}/lab`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('button', { visible: true });
@@ -138,9 +161,26 @@ try {
   console.log('PASS interactive approval, versioned revision and reset');
   const noScript = await browser.newPage();
   await noScript.setJavaScriptEnabled(false);
+  await noScript.goto(base, { waitUntil: 'domcontentloaded' });
+  const pathwayLinks = 'nav[aria-labelledby="starting-points-title"] a';
+  assert.deepEqual(await noScript.$$eval(pathwayLinks, links => links.map(link => link.getAttribute('href'))), ['/services#service-02', '/services#service-03', '/about#evidence']);
+  for (const width of [320, 390, 768, 1440]) {
+    await noScript.setViewport({ width, height: 844 });
+    assert.ok(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Homepage overflows at ${width}px`);
+    assert.ok(await noScript.$$eval(pathwayLinks, links => links.every(link => {
+      const rect = link.getBoundingClientRect();
+      return rect.width >= 44 && rect.height >= 44;
+    })), `Starting-point controls too small at ${width}px`);
+  }
+  await noScript.click(`${pathwayLinks}[href="/services#service-02"]`);
+  await noScript.waitForFunction(() => location.pathname === '/services' && location.hash === '#service-02');
+  assert.ok(await noScript.$('#service-02 a[href="/contact?service=02#enquiry"]'));
+  console.log('PASS server-rendered homepage pathways, responsive targets, and contextual business enquiry');
   await noScript.goto(`${base}/contact`, { waitUntil: 'domcontentloaded' });
   assert.equal(await noScript.$eval('button[type="submit"]', button => button.disabled), true, 'Native contact submission must stay disabled without hydration');
   assert.ok(await noScript.$('a[href^="mailto:"]'), 'Direct email must remain available without JavaScript');
+  assert.equal(await noScript.$eval('[data-copy-draft]', button => button.disabled), true, 'Native clipboard action must stay disabled without hydration');
+  assert.ok(await noScript.$('a[href="#contact-options"]'), 'Email fallback must remain discoverable without JavaScript');
   await noScript.goto(`${base}/blog`, { waitUntil: 'domcontentloaded' });
   assert.ok(await noScript.$('main a[href="/feed.xml"]'), 'RSS must be available without JavaScript');
   await noScript.goto(`${base}/blog/design-second-language`, { waitUntil: 'domcontentloaded' });

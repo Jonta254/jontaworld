@@ -16,6 +16,7 @@ export default function ContactForm() {
   const ready = useSyncExternalStore(subscribe, hydrated, serverHydrated);
   const formRef = useRef<HTMLFormElement>(null);
   const sendingRef = useRef(false);
+  const copyRevision = useRef(0);
   const [state, setState] = useState<FormState>("idle");
   const [statusMessage, setStatusMessage] = useState("");
   const [messageLength, setMessageLength] = useState(0);
@@ -28,7 +29,9 @@ export default function ContactForm() {
   }, []);
 
   async function copyDraft() {
-    if (!formRef.current || sendingRef.current) return;
+    if (!ready || !formRef.current || sendingRef.current || messageLength === 0) return;
+    const revision = ++copyRevision.current;
+    setCopyStatus("");
     const data = new FormData(formRef.current);
     const draft = enquiryDraft({
       name: String(data.get("name") ?? ""),
@@ -38,9 +41,9 @@ export default function ContactForm() {
     });
     try {
       await navigator.clipboard.writeText(draft);
-      setCopyStatus("Draft copied. Paste it into your email app to send it yourself.");
+      if (copyRevision.current === revision) setCopyStatus("Draft copied. Paste it into your email app to send it yourself.");
     } catch {
-      setCopyStatus("Clipboard access is unavailable. You can still select and copy your text manually.");
+      if (copyRevision.current === revision) setCopyStatus("Clipboard access is unavailable. You can still select and copy your text manually.");
     }
   }
 
@@ -70,6 +73,7 @@ export default function ContactForm() {
     sendingRef.current = true;
     setState("sending");
     setStatusMessage("");
+    copyRevision.current++;
     setCopyStatus("");
 
     try {
@@ -113,12 +117,18 @@ export default function ContactForm() {
       <div className={styles.formIntro}>
         <p className={styles.label}>Send a message</p>
         <h2 id="message-title">Write to me here.</h2>
-        <p>Send a project enquiry by email. Name, email and message are required.</p>
+        <p>Send a project enquiry by email. Name, email and message are required to send; you can copy an unfinished draft instead.</p>
       </div>
 
       {/* A native submission before hydration must never put the enquiry in a GET URL. */}
       <noscript><p className={styles.formNote}>The enquiry form requires JavaScript. Please use the direct email options below instead.</p></noscript>
       <form ref={formRef} method="post" className={styles.form} onSubmit={submit} aria-busy={state === "sending"} onInput={(event) => {
+        copyRevision.current++;
+        setCopyStatus("");
+        if (state === "sent") {
+          setState("idle");
+          setStatusMessage("");
+        }
         const field = event.target;
         if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
           field.setCustomValidity("");
@@ -187,14 +197,12 @@ export default function ContactForm() {
         >
           {statusMessage}
         </p>
-        {state === "error" && (
-          <div className={styles.recovery}>
-            <button type="button" onClick={copyDraft}>Copy enquiry draft</button>
-            <a href="#contact-options">Open email options</a>
-            <p>Copying includes your name, email and message in your device clipboard. It does not send anything.</p>
-            <p role="status">{copyStatus}</p>
-          </div>
-        )}
+        <div className={styles.recovery}>
+          <button type="button" data-copy-draft disabled={!ready || state === "sending" || messageLength === 0} onClick={copyDraft} aria-describedby="copy-draft-note">Copy enquiry draft</button>
+          <a href="#contact-options">Use email instead</a>
+          <p id="copy-draft-note">Copying includes the details you entered in your device clipboard. It does not send or save your draft on this site.</p>
+          <p data-copy-status role="status" aria-live="polite">{copyStatus}</p>
+        </div>
       </form>
     </section>
   );
