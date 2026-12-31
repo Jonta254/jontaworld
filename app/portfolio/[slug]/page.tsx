@@ -6,6 +6,7 @@ import { PROJECTS } from "@/content/projects";
 import { SITE } from "@/content/site";
 import { routeAlternates } from "@/content/metadata";
 import { caseStudyEnquiryHref } from "@/content/enquiry";
+import { PRODUCT_WALKTHROUGHS } from "@/content/product-walkthroughs";
 import styles from "./study.module.css";
 
 export function generateStaticParams() {
@@ -70,6 +71,7 @@ export default async function ProjectPage({
   const projectIndex = PROJECTS.indexOf(project);
   const others = [...PROJECTS.slice(projectIndex + 1), ...PROJECTS.slice(0, projectIndex)].slice(0, 3);
   const s = project.study;
+  const walkthrough = PRODUCT_WALKTHROUGHS[project.slug];
   const design = s?.decisions.filter((d) => d.kind === "Design") ?? [];
   const engineering = s?.decisions.filter((d) => d.kind === "Engineering") ?? [];
 
@@ -105,6 +107,7 @@ export default async function ProjectPage({
           <a className={styles.heroCta} href="#case-study">
             Explore the case study <span aria-hidden="true">↓</span>
           </a>
+          {walkthrough && <a className={styles.heroCta} href="#product-walkthrough">Follow the walkthrough</a>}
         </div>
       </header>
 
@@ -130,6 +133,27 @@ export default async function ProjectPage({
         <h2 id="scope-heading">Current product scope</h2>
         <p>{project.summary}</p>
       </section>
+
+      {walkthrough && (
+        <section className={styles.walkthrough} id="product-walkthrough" aria-labelledby="walkthrough-title">
+          <div className={styles.walkthroughIntro}>
+            <h2 id="walkthrough-title">Try the real product</h2>
+            <p>{walkthrough.goal}</p>
+            <a className={styles.walkthroughAction} href={project.url} target="_blank" rel="noopener noreferrer">
+              Open {project.name} <span className="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <ol className={styles.walkthroughSteps}>
+            {walkthrough.steps.map((step, index) => (
+              <li key={step.title}>
+                <span className={styles.walkthroughNumber} aria-hidden="true">{index + 1}</span>
+                <div><h3>{step.title}</h3><p>{step.detail}</p></div>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.walkthroughLimit}><strong>Preview limits:</strong> {walkthrough.limitation}</p>
+        </section>
+      )}
 
       <dl className={styles.facts}>
           {s && (

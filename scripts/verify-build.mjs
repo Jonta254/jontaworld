@@ -128,6 +128,10 @@ for (const route of routes) assert.ok(tags(read(fileFor(route)), 'a').some(tag =
 assert.ok(tags(read('index.html'), 'a').some(tag => attr(tag, 'href') === '#services'), 'Home should link directly to services');
 assert.ok(tags(read('index.html'), 'section').some(tag => attr(tag, 'id') === 'services'), 'Service shortcut needs a real target');
 for (const route of routes.filter(route => route.startsWith('/portfolio/'))) {
+  const projectHtml = read(fileFor(route));
+  assert.ok(tags(projectHtml, 'section').some(tag => attr(tag, 'id') === 'product-walkthrough' && attr(tag, 'aria-labelledby') === 'walkthrough-title'), `Missing guided product walkthrough: ${route}`);
+  assert.ok(tags(projectHtml, 'a').some(tag => attr(tag, 'href') === '#product-walkthrough'), `Missing case-study walkthrough shortcut: ${route}`);
+  assert.ok(tags(portfolio, 'a').some(tag => attr(tag, 'href') === `${route}#product-walkthrough`), `Missing portfolio walkthrough shortcut: ${route}`);
   assert.ok(tags(read(fileFor(route)), 'a').some(tag => /^\/contact\?service=\d{2}#enquiry$/.test(attr(tag, 'href') ?? '')), `Case study needs a targeted enquiry link: ${route}`);
   assert.ok(tags(read(fileFor(route)), 'section').some(tag => attr(tag, 'aria-labelledby') === 'scope-heading'), `Case study needs current scope: ${route}`);
   const captureLinks = tags(read(fileFor(route)), 'a').map(tag => attr(tag, 'href'));

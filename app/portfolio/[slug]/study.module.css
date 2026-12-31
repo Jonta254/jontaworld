@@ -137,6 +137,35 @@
 .scope h2 { font-family: var(--font-serif); font-size: var(--text-h3); color: var(--ink); }
 .scope p { max-width: 68ch; margin-top: var(--space-2); color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-base); }
 
+.walkthrough {
+  width: calc(100% - (var(--gutter) * 2));
+  max-width: var(--container-content);
+  margin: 0 auto var(--space-8);
+  padding: clamp(var(--space-4), 3vw, var(--space-7));
+  display: grid;
+  gap: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  scroll-margin-top: calc(var(--tap) * 2);
+}
+.walkthroughIntro { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.walkthroughIntro h2 { font: var(--text-h2)/var(--leading-tight) var(--font-serif); color: var(--ink); letter-spacing: var(--tracking-tight); }
+.walkthroughIntro p, .walkthroughSteps p, .walkthroughLimit { color: var(--body); font-size: var(--text-sm); line-height: var(--leading-base); }
+.walkthroughAction { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); width: fit-content; max-width: 100%; padding: var(--space-2) var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--accent); font-weight: 600; text-decoration: none; }
+.walkthroughAction:hover { background: var(--accent-wash); text-decoration: underline; }
+.walkthroughAction:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.walkthroughSteps { display: grid; gap: var(--space-4); list-style: none; padding: 0; margin: 0; min-width: 0; }
+.walkthroughSteps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); }
+.walkthroughNumber { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); color: var(--accent); font: var(--text-sm)/1 var(--font-mono); }
+.walkthroughSteps h3 { font-size: var(--text-base); color: var(--ink); line-height: var(--leading-snug); font-weight: 600; }
+.walkthroughSteps p { margin-top: var(--space-1); }
+.walkthroughLimit { border-top: 1px solid var(--line); padding-top: var(--space-4); }
+@media (min-width: 840px) {
+  .walkthrough { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-7); }
+  .walkthroughLimit { grid-column: 1 / -1; }
+}
+
 /* A second framed screenshot, a real working screen rather than the landing
    view. Labelled quietly so it reads as evidence, not decoration. */
 .closer {
