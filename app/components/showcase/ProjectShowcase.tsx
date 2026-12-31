@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import type { Project } from "@/content/projects";
 import { FLAGSHIPS, SUPPORTING } from "@/content/projects";
+import { PRODUCT_WALKTHROUGHS } from "@/content/product-walkthroughs";
 import { BrowserFrame, PhoneFrame } from "./BrowserFrame";
 import styles from "./showcase.module.css";
 import RecentPlatforms from "../home/RecentPlatforms";
@@ -39,6 +40,13 @@ function LiveLink({ project }: { project: Project }) {
   );
 }
 
+function WalkthroughLink({ project }: { project: Project }) {
+  if (!PRODUCT_WALKTHROUGHS[project.slug]) return null;
+  return <Link prefetch={false} href={`/portfolio/${project.slug}#product-walkthrough`} className={styles.readCtaSmall}>
+    Guided walkthrough<span className="sr-only">: {project.name}</span>
+  </Link>;
+}
+
 type HeadingLevel = "h2" | "h3";
 
 export function FlagshipCard({ project, priority, heading = "h3" }: { project: Project; priority: boolean; heading?: HeadingLevel }) {
@@ -66,6 +74,7 @@ export function FlagshipCard({ project, priority, heading = "h3" }: { project: P
             <span className={styles.arrow} aria-hidden="true">→</span>
           </Link>
           <LiveLink project={project} />
+          {heading === "h2" && <WalkthroughLink project={project} />}
         </div>
       </div>
 
@@ -114,6 +123,7 @@ function SupportingCard({ project, heading = "h3" }: { project: Project; heading
             <span className={styles.arrow} aria-hidden="true">→</span>
           </Link>
           <LiveLink project={project} />
+          {heading === "h2" && <WalkthroughLink project={project} />}
         </div>
       </div>
     </article>

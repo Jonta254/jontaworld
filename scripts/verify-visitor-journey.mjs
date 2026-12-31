@@ -176,6 +176,21 @@ try {
   await noScript.waitForFunction(() => location.pathname === '/services' && location.hash === '#service-02');
   assert.ok(await noScript.$('#service-02 a[href="/contact?service=02#enquiry"]'));
   console.log('PASS server-rendered homepage pathways, responsive targets, and contextual business enquiry');
+  await noScript.goto(`${base}/portfolio`, { waitUntil: 'domcontentloaded' });
+  const walkthroughLinks = await noScript.$$eval('a[href$="#product-walkthrough"]', links => links.map(link => link.getAttribute('href')));
+  assert.equal(walkthroughLinks.length, 6, 'Guides are limited to six public case studies');
+  for (const href of walkthroughLinks) {
+    await noScript.goto(`${base}${href}`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await noScript.$$eval('#product-walkthrough ol li', steps => steps.length), 3);
+    assert.ok(await noScript.$eval('#product-walkthrough a', link => link.href.startsWith('https://') && link.target === '_blank' && link.rel.includes('noopener')), 'Guide must link to the real product, not a simulated UI');
+    assert.ok(await noScript.$eval('#product-walkthrough', guide => guide.textContent.includes('Preview limits:')));
+    for (const width of [320, 390, 840, 1440]) {
+      await noScript.setViewport({ width, height: 844 });
+      assert.ok(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Case study ${href} overflows at ${width}px`);
+      assert.ok(await noScript.$eval('#product-walkthrough a', link => link.getBoundingClientRect().height >= 44), `Walkthrough target too small at ${width}px`);
+    }
+  }
+  console.log('PASS all six public walkthroughs, their preview limits, and responsive targets without JavaScript');
   await noScript.goto(`${base}/contact`, { waitUntil: 'domcontentloaded' });
   assert.equal(await noScript.$eval('button[type="submit"]', button => button.disabled), true, 'Native contact submission must stay disabled without hydration');
   assert.ok(await noScript.$('a[href^="mailto:"]'), 'Direct email must remain available without JavaScript');
